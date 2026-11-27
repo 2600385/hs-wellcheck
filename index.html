@@ -2656,7 +2656,11 @@ function parseNachimbanData(D, ownerlessKnown){
   // 나침반 60처). 이 앱에 사업자번호로 등록된 거래처면 이 앱의 사무소·담당자로 넣음. 명단에 올라오면 명단 기준으로 바뀜.
   // 원본이 없으면(나침반 구조 변경 등) 예전처럼 나침반 거래처 목록을 그대로 씀
   var WC=D.wc||{}, WF=WC.fields||[];
-  var useWc=!!(WC.rows&&WC.owner&&WF.length&&String(WC.month||'')===String(snap.month||''));
+  // [2026-11-27] 원본·담당 명단이 덜 불러와진 상태로 읽히면(실사례: 11/27 첫 실행 "경인1 거래처를 찾지 못했어요" 실패,
+  // 바로 다시 돌리니 정상) 거래처가 통째로 빠지므로, 둘 다 나침반 거래처 수의 90% 이상일 때만 원본 기준으로 계산
+  var nAcc=(snap.accounts||[]).length;
+  var useWc=!!(WC.rows&&WC.owner&&WF.length&&String(WC.month||'')===String(snap.month||'')
+    &&Object.keys(WC.rows).length>=nAcc*0.9&&Object.keys(WC.owner).length>=nAcc*0.9);
   var baseAccounts=snap.accounts||[], ownerless=[];
   if(useWc){
     var n7=function(x){ var t=String(x==null?'':x); return /^120\d{7}$/.test(t)?t.slice(3):t; };
