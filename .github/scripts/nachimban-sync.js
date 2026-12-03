@@ -192,6 +192,18 @@ async function fail(userMessage, logMessage) {
     }
     const cur = data.snapshots[0] || {};
     console.log(`나침반 데이터: ${cur.key} (${cur.asOf}), 거래처 ${(cur.accounts || []).length}곳, 회사 파일 스냅샷 ${data.snapshots.filter((s) => s !== cur && !s.monthly).length}개 · 월별 지표 ${data.snapshots.filter((s) => s.monthly).length}개월`);
+    // [2026-12-03] 나침반이 가끔 지난달 화면을 "오늘자"로 내놓음(실사례: 12/2 밤 실행에서 오늘자가 wc2026-09(9/30)으로 읽혀,
+    // 9월을 "이번 달"로 보고 9월 거래처 월 기록·담당자 지표·지난달 기준값을 다시 씀). 이미 반영한 날짜보다 옛날 데이터면
+    // 아무것도 쓰지 않고 멈춤(앱 상태 표시는 마지막 성공 그대로 둠 - 다음 예약 실행에서 다시 시도)
+    try {
+      const last = await supa(`import_log?select=source_date&import_type=eq.nachimban&office=eq.${encodeURIComponent(APP_OFFICE)}&order=source_date.desc&limit=1`);
+      const lastDate = last && last[0] && String(last[0].source_date || '').slice(0, 10);
+      const curDate = String(cur.asOf || '').slice(0, 10);
+      if (lastDate && curDate && curDate < lastDate) {
+        console.error(`⚠ 나침반이 이미 반영한 날짜(${lastDate})보다 옛날 데이터(${curDate}, ${cur.key})를 보여줘서 이번엔 반영하지 않음`);
+        process.exit(1);
+      }
+    } catch (e) { console.log('반영 날짜 확인 실패 - 그냥 진행:', e.message); }
     const res = await applyToApp(browser, data);
     const c = res.commit || {};
     const f = res.finals || {};
