@@ -513,7 +513,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 
 /* ===== 모달 ===== */
 .ov{display:none;position:fixed;inset:0;background:rgba(45,41,38,.4);z-index:200;align-items:center;justify-content:center}
-/* 휴대폰 앱 설치 - 우측 하단 고정(반투명). 모달(.ov 200)보다 아래, 모바일에선 하단 탭바 위로 띄움 */
+/* 휴대폰 앱 설치 - PC는 우측 하단 고정(반투명, 모달 .ov 200보다 아래), 모바일은 고정 버튼 없이 메뉴(사이드바) 안 링크로 */
 .install-fab{position:fixed;right:20px;bottom:20px;z-index:190;display:flex;align-items:center;gap:7px;padding:9px 16px 9px 13px;border-radius:999px;border:1px solid rgba(43,62,107,.16);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,.07);font-family:inherit;cursor:pointer;color:var(--t1);line-height:1}
 .install-fab:hover{background:rgba(255,255,255,.8)}
 .install-fab-ic{font-size:15px}
@@ -521,11 +521,12 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .install-fab-sub{font-size:12px;color:var(--t2)}
 .install-fab-chev{font-size:14px;color:var(--t3);margin-left:1px}
 .install-fab.install-fab-hide{display:none}
+.sb-install-mobile{display:none}
 @media (display-mode: standalone){ .install-fab{display:none} }
-.install-preview{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:linear-gradient(135deg,#DCE6F2,#C7D6E8)}
-.install-preview-app{width:72px;flex-shrink:0;text-align:center;font-size:10.5px;font-weight:600;color:#1F2A3A}
+.install-preview{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:linear-gradient(135deg,#FFF1E4,#FBDCC2)}
+.install-preview-app{width:72px;flex-shrink:0;text-align:center;font-size:10.5px;font-weight:600;color:#3A2A1E}
 .install-preview-app img{width:58px;height:58px;border-radius:14px;display:block;margin:0 auto 5px;box-shadow:0 2px 8px rgba(0,0,0,.16);background:#FFF4EC}
-.install-preview-txt{font-size:12px;color:#33404F;line-height:1.55}
+.install-preview-txt{font-size:12px;color:#5A4636;line-height:1.55;word-break:keep-all}
 #install-guide-ov{z-index:600} /* 로그인 화면(z-index:500)에서도 열릴 수 있어서 그 위로 뜨도록 */
 .ov.ov-open{display:flex}
 .modal{background:var(--white);border-radius:var(--rl);border:0.5px solid var(--bd);padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.12)}
@@ -610,8 +611,8 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   /* 예전엔 좌상단에 38px짜리 별도 햄버거 버튼(.mobile-menu-btn)이 떠 있었는데, 너무 작아서
      "메뉴가 있는지도 몰랐다"는 피드백으로 제거 - 이제 하단 탭바의 라벨 붙은 "메뉴" 탭
      하나로만 사이드바를 연다(같은 toggleMobileSidebar 재사용, 진입점만 하나로 통일) */
-  .install-fab{right:12px;bottom:calc(70px + env(safe-area-inset-bottom));padding:8px 13px 8px 11px}
-  .install-fab-sub{display:none}
+  .install-fab{display:none}
+  .sb-install-mobile{display:block}
   .mobile-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:250;height:60px;padding-bottom:env(safe-area-inset-bottom);background:var(--dw-l);border-top:2px solid var(--dw);box-shadow:0 -2px 12px rgba(0,0,0,.07);overflow:visible}
   .mtab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:none;background:none;font-family:inherit;color:var(--t2);cursor:pointer;padding:0}
   .mtab.mtab-active{color:var(--dw)}
@@ -872,6 +873,10 @@ td.drillable:hover .drill-ic{color:var(--dw)}
       </div>
     </div>
 
+    <!-- 휴대폰 앱 설치 안내 - 모바일 메뉴에서만 보임(PC는 우측 하단 고정 버튼, 사용자 요청 12/9) -->
+    <div class="sb-install-mobile" style="padding:16px 14px 8px;margin-top:6px;border-top:0.5px solid var(--bd)">
+      <span class="sub-item" style="padding:6px 0;color:var(--t2)" onclick="openInstallGuide()">📱 휴대폰 앱 설치 방법</span>
+    </div>
   </div>
   <!-- 로그아웃 - 스크롤 영역(sb-scroll) 밖에 둬서 메뉴를 아무리 내려도 항상 맨 아래 고정 -->
   <div class="sb-footer">
@@ -9705,7 +9710,7 @@ function closeClinicChart(){
       <!-- 설치하면 홈 화면에 생기는 아이콘 미리보기(실제 아이콘 이미지 = apple-touch-icon 그대로) -->
       <div class="install-preview">
         <div class="install-preview-app"><img id="install-guide-icon" alt=""><div>웰체크관리장</div></div>
-        <div class="install-preview-txt">설치하면 휴대폰 홈 화면에 <b>이 아이콘</b>이 생겨요.<br>누르면 앱처럼 바로 열립니다.</div>
+        <div class="install-preview-txt">설치하면 휴대폰 홈 화면에 <b style="white-space:nowrap">이 아이콘</b>이 생겨요.<br>누르면 앱처럼 바로 열립니다.</div>
       </div>
       <div style="margin-bottom:14px">
         <div style="font-weight:700;color:var(--t1);margin-bottom:6px">🍎 아이폰 (Safari)</div>
@@ -9719,7 +9724,7 @@ function closeClinicChart(){
         <div>2. <b>"앱 설치"</b> 또는 <b>"홈 화면에 추가"</b>를 눌러요</div>
         <div>3. <b>설치</b>를 누르면 완료</div>
       </div>
-      <div style="margin-top:12px;padding:8px 10px;background:var(--bg2);border-radius:8px;font-size:11px;color:var(--t3)">💡 이미 추가했는데 아이콘/이름이 예전 그대로라면, 기존 아이콘을 삭제하고 새로 추가해보세요.</div>
+      <div style="margin-top:12px;padding:8px 10px;background:var(--bg2);border-radius:8px;font-size:11px;color:var(--t3);word-break:keep-all">💡 이미 추가했는데 아이콘/이름이 예전 그대로라면, 기존 아이콘을 삭제하고 새로 추가해보세요.</div>
     </div>
   </div>
 </div>
