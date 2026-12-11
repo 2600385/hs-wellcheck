@@ -514,7 +514,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 /* ===== 모달 ===== */
 .ov{display:none;position:fixed;inset:0;background:rgba(45,41,38,.4);z-index:200;align-items:center;justify-content:center}
 /* 휴대폰 앱 설치 - PC는 우측 하단 고정(반투명, 모달 .ov 200보다 아래), 모바일은 고정 버튼 없이 메뉴(사이드바) 안 링크로 */
-.install-fab{position:fixed;right:20px;bottom:20px;z-index:190;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 12px;border-radius:999px;border:1px solid rgba(43,62,107,.09);background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.04);opacity:.85;transition:opacity .15s,background .15s;font-family:inherit;cursor:pointer;color:var(--t1);line-height:1}
+.install-fab{position:fixed;right:20px;bottom:20px;z-index:190;display:flex;align-items:center;gap:5px;padding:7px 12px 7px 10px;border-radius:999px;border:1px solid rgba(43,62,107,.07);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 1px 6px rgba(0,0,0,.03);opacity:.7;transition:opacity .15s,background .15s;font-family:inherit;cursor:pointer;color:var(--t1);line-height:1}
 .install-fab:hover{background:rgba(255,255,255,.85);opacity:1}
 .install-fab-ic{font-size:14px}
 .install-fab b{font-size:12.5px;font-weight:700;color:#3A4A6E}
@@ -9705,7 +9705,7 @@ function closeClinicChart(){
 
 <!-- 휴대폰 앱 설치 - 우측 하단 고정 버튼(사이드바 메뉴에서 옮김, 사용자 요청 12/9). 이미 홈 화면 앱으로 연 경우엔 숨김 -->
 <button class="install-fab" id="install-fab" onclick="openInstallGuide()">
-  <span class="install-fab-ic">📱</span><b>휴대폰 앱 설치</b>
+  <span class="install-fab-ic">📱</span><b>앱 설치</b>
 </button>
 <!-- 모바일 홈 화면 설치 안내 -->
 <div class="ov" id="install-guide-ov">
