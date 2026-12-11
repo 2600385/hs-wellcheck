@@ -513,11 +513,13 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 
 /* ===== 모달 ===== */
 .ov{display:none;position:fixed;inset:0;background:rgba(45,41,38,.4);z-index:200;align-items:center;justify-content:center}
-/* 휴대폰 앱 설치 - PC는 우측 하단 고정(반투명, 모달 .ov 200보다 아래), 모바일은 고정 버튼 없이 메뉴(사이드바) 안 링크로 */
-.install-fab{position:fixed;right:20px;bottom:20px;z-index:190;display:flex;align-items:center;gap:5px;padding:7px 12px 7px 10px;border-radius:999px;border:1px solid rgba(43,62,107,.07);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 1px 6px rgba(0,0,0,.03);opacity:.7;transition:opacity .15s,background .15s;font-family:inherit;cursor:pointer;color:var(--t1);line-height:1}
-.install-fab:hover{background:rgba(255,255,255,.85);opacity:1}
-.install-fab-ic{font-size:14px}
-.install-fab b{font-size:12.5px;font-weight:700;color:#3A4A6E}
+/* 휴대폰 앱 설치 - PC는 우측 하단 고정(반투명, 모달 .ov 200보다 아래), 모바일은 작고 더 투명한 "📱 앱 설치"를 하단 탭바 위에 + 메뉴 안 링크 */
+.install-fab{position:fixed;right:20px;bottom:20px;z-index:190;display:flex;align-items:center;gap:7px;padding:9px 16px 9px 13px;border-radius:999px;border:1px solid rgba(43,62,107,.16);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,.07);font-family:inherit;cursor:pointer;color:var(--t1);line-height:1}
+.install-fab:hover{background:rgba(255,255,255,.8)}
+.install-fab-ic{font-size:15px}
+.install-fab b{font-size:13px;font-weight:800;color:#2B3E6B}
+.install-fab-sub{font-size:12px;color:var(--t2)}
+.install-fab-chev{font-size:14px;color:var(--t3);margin-left:1px}
 .install-fab.install-fab-hide{display:none}
 .sb-install-mobile{display:none}
 @media (display-mode: standalone){ .install-fab{display:none} }
@@ -613,7 +615,10 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   /* 예전엔 좌상단에 38px짜리 별도 햄버거 버튼(.mobile-menu-btn)이 떠 있었는데, 너무 작아서
      "메뉴가 있는지도 몰랐다"는 피드백으로 제거 - 이제 하단 탭바의 라벨 붙은 "메뉴" 탭
      하나로만 사이드바를 연다(같은 toggleMobileSidebar 재사용, 진입점만 하나로 통일) */
-  .install-fab{display:none}
+  .install-fab{right:12px;bottom:calc(72px + env(safe-area-inset-bottom));gap:5px;padding:7px 12px 7px 10px;border-color:rgba(43,62,107,.07);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 1px 6px rgba(0,0,0,.03);opacity:.7}
+  .install-fab-ic{font-size:14px}
+  .install-fab b{font-size:12.5px;font-weight:700;color:#3A4A6E}
+  .install-fab-pc,.install-fab-sub,.install-fab-chev{display:none}
   .sb-install-mobile{display:block}
   .mobile-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:250;height:60px;padding-bottom:env(safe-area-inset-bottom);background:var(--dw-l);border-top:2px solid var(--dw);box-shadow:0 -2px 12px rgba(0,0,0,.07);overflow:visible}
   .mtab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:none;background:none;font-family:inherit;color:var(--t2);cursor:pointer;padding:0}
@@ -9705,7 +9710,7 @@ function closeClinicChart(){
 
 <!-- 휴대폰 앱 설치 - 우측 하단 고정 버튼(사이드바 메뉴에서 옮김, 사용자 요청 12/9). 이미 홈 화면 앱으로 연 경우엔 숨김 -->
 <button class="install-fab" id="install-fab" onclick="openInstallGuide()">
-  <span class="install-fab-ic">📱</span><b>앱 설치</b>
+  <span class="install-fab-ic">📱</span><b><span class="install-fab-pc">휴대폰 </span>앱 설치</b><span class="install-fab-sub">홈 화면에서 바로 열기</span><span class="install-fab-chev">›</span>
 </button>
 <!-- 모바일 홈 화면 설치 안내 -->
 <div class="ov" id="install-guide-ov">
