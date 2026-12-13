@@ -4553,8 +4553,9 @@ function showAppUpdateBanner(){
   if(document.getElementById('app-update-banner')) return;
   var d=document.createElement('div');
   d.id='app-update-banner';
-  d.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3000;background:#F47920;color:#fff;font-weight:800;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap';
-  d.textContent='🔄 새 버전이 나왔어요 · 눌러서 적용';
+  // 주황 꽉 찬 바탕이 너무 진하다는 피드백(12/13) - 흰 바탕 + 주황 테두리, 아이콘은 전구(B안, 사용자 선택)
+  d.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:3000;background:#fff;color:#E0650F;border:1.5px solid #F47920;font-weight:800;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer;white-space:nowrap';
+  d.textContent='💡 새 버전이 나왔어요 · 눌러서 적용';
   d.onclick=function(){ location.reload(); };
   document.body.appendChild(d);
 }
