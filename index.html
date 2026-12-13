@@ -397,31 +397,22 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .gradePill.gradePill-projected.g-C{border:1.3px solid #f3c3ca}
 .redCard{background:#FFF6F6!important;border:2px solid #E9B9B9!important}
 .redCard .kval,.redCard .klbl{color:#B84242!important}
-/* 활성이탈·청구이탈 세트 카드 - 카드 하나를 반으로 나눠 각각 클릭(각자 리스트 필터). 대신 현재 활성처 칸을 조금 줄임 */
-.kpiGrid.kpiGrid-churnSet{grid-template-columns:1.3fr 1.75fr .95fr .95fr .95fr}
-.kcard.churnSet{flex-direction:row;padding:0;background:#FFF6F6;border:2px solid #E9B9B9;cursor:default}
-.kcard.churnSet:hover{transform:none}
-.churnHalf{flex:1 1 0;min-width:0;padding:18px 16px;display:flex;flex-direction:column;cursor:pointer;border-radius:16px 0 0 16px}
-.churnHalf:hover{background:rgba(233,185,185,.16)}
-.churnHalf+.churnHalf{border-left:1.5px dashed #E9B9B9;border-radius:0 16px 16px 0}
-.churnHalf .klbl,.churnHalf .kval{color:#B84242}
-.churnClaim .klbl,.churnClaim .kval{color:#C0562B}
 .miniCard.claimChurn{border-top:4px solid #E9B9B9;background:#FFF9F9}
-.miniCard.claimChurn b{color:#B84242}
+.miniCard.claimChurn b{margin-top:auto}
+.miniCard.claimChurn .khint{margin-top:0;margin-bottom:auto;padding-top:10px;line-height:1.6}
+.churn-big{display:block;font-size:56px;line-height:1;font-weight:900;color:#B84242;letter-spacing:-1px}
 .diffKpi{background:#F3FBF6!important;border:2px solid #BDE4CC!important}
 .diffKpi .kval{color:#15803d}
 .newKpi{background:#F3FAFF!important;border:2px solid #CBE3F6!important}
 .newKpi .kval{color:#2F78B7}
-/* 카드 4개(다음달~12월 목표 통합 1 + 일만사평가·청구/청구전환율 2 + 40명 전환후보 1) 기준
-   트랙 폭 - 마지막 칸(40명 전환후보)만 좁게 잡아서 내용 길이에 맞게 자연스럽게 붙어 보이게 함.
-   ("20명 전환후보" 카드는 인원수 구간 필터 정리 요청에 맞춰 제거함 - 그래서 5칸이 아니라 4칸)
-   */
+/* 카드 5개: 7~12월 등급 현황 / 공식 인정 청구금액 / 실제 청구금액 / 청구이탈 / 청구전환율 (사용자 확인 순서).
+   40명 전환후보 카드는 빼고 그 자리에 청구이탈을 넣음 - 숫자 하나짜리 카드(청구이탈·청구전환율)는 조금 좁게 */
 /* align-items:start(짧은 카드 밑에 빈 여백)로 한 번 바꿔봤는데, 이번엔 반대로 40명전환후보
    카드가 옆 카드들보다 너무 짧아서 어색하다는 지적 - 다시 기본(stretch, 행의 카드 높이를
    맞춤)으로 되돌리고, 대신 카드 내부를 flex-column + khint에 margin-top:auto를 줘서(아래
    .miniCard 참고) 부연설명이 카드 맨 아래로 붙게 함 - 높이는 맞추면서 "숫자 바로 밑 여백"
    대신 "숫자와 설명 사이"에 여백이 생기게 하는 절충 */
-.miniGrid{display:grid;grid-template-columns:1.1fr 1fr 1.1fr 0.9fr 0.7fr;gap:12px}
+.miniGrid{display:grid;grid-template-columns:1.1fr 1.1fr 1fr .85fr .85fr;gap:12px}
 .miniCard{border:1px solid #eadfd4;background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;min-height:78px;display:flex;flex-direction:column}
 .miniCard:hover{box-shadow:0 8px 18px rgba(80,50,20,.08)}
 /* 카드마다 숫자 굵기가 서로 달라 보인다는 지적 - <b>는 브라우저 기본 굵기(보통 700)만 걸리고
@@ -727,11 +718,11 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   .eval-row-val{font-size:16px!important}
   .eval-row-lbl-big{font-size:12.5px!important}
   .eval-row-val-big{font-size:20px!important}
-  .rate-big{font-size:36px!important}
+  .rate-big,.churn-big{font-size:34px!important}
+  /* 현재 활성처 카드의 "B등급 4처 · A등급 31처 · S등급 57처 필요"가 모바일 폭에선 오른쪽이 잘려서 줄바꿈 허용 */
+  #st-kpi .primaryKpi .khint span[style*="nowrap"]{white-space:normal!important}
   .rate-bar{height:6px;margin-top:8px}
   .rate-sub{font-size:11px!important;line-height:1.5!important}
-  #st-kpi.kpiGrid>.churnSet{flex:0 0 76vw;max-width:300px;padding:0!important}
-  .churnHalf{padding:11px!important}
   .miniGrid>.mNext{flex-basis:62vw;max-width:230px}
   /* 공식 인정 청구금액 카드는 담당자 칩이 많아 170px 폭에선 혼자 300px 넘게 길어지고, 옆 카드들까지 그 높이로
      늘어나 빈 공간이 컸음 - 이 카드만 넓혀서 줄 수를 줄임 */
@@ -6861,8 +6852,6 @@ function claimChurnInfo(){
   Object.keys(prevAmt).forEach(function(id){ prevCnt++; if(!nowHas[id]){ churn[id]=prevAmt[id]; churnCnt++; } });
   return {churn:churn, churnCnt:churnCnt, prevCnt:prevCnt};
 }
-// [시안] A = 현재 지표에 활성이탈·청구이탈 세트 카드 / B = 평가기준 대응의 40명 전환후보 자리에 청구이탈 카드
-var ST_CHURN_LAYOUT='A';
 function renderStKPI(){
   var k=stKpiData();
   var stTitleEl=document.getElementById('strategy-title');
@@ -6927,25 +6916,14 @@ function renderStKPI(){
     // "당월이력없음": 일만사&웰체크 TH명 이상인데 회사 공식 활성처 판정엔 못 든 거래처 - 큰 글씨(메인
     // 숫자)로 이 값을 보여주고, 하단엔 "TH명 이상 전체 처수 중 → 당월이력없음 처수"로 몇 처 중 몇 처가
     // 빠졌는지 한눈에 보이게 한다. 클릭하면 정확히 그 거래처들(nosync 필터)만 리스트로.
-    ST_CHURN_LAYOUT==='A'
-      ? ['churnSet','','','','']
-      : ['redCard','활성이탈',k.noSyncExcluded+'처','일만사&웰체크 '+TH+'명 이상 '+k.thresholdMet+'처 중 → <span style="color:#B01A1A;font-weight:700">활성이탈 '+k.noSyncExcluded+'처</span>','nosync'],
+    ['redCard','활성이탈',k.noSyncExcluded+'처','일만사&웰체크 '+TH+'명 이상 '+k.thresholdMet+'처 중 → <span style="color:#B01A1A;font-weight:700">활성이탈 '+k.noSyncExcluded+'처</span>','nosync'],
     ['diffKpi','당월 활성처 증감','+'+k.crossed+'처','전월 마감 대비 '+TH+'명, 40명 달성처'+unreliableNote,'crossed'],
     ['diffKpi','당월 신규 활성환자','+'+k.newPatientsGain+'명','당월 순수 신규 가입 환자수'+unreliableNote,'pdiff'],
     ['newKpi','신규 거래처',k.newly+'처','당월 신규처 확보'+unreliableNote,'newly']
   ];
   document.getElementById('st-kpi').innerHTML=kpis.map(function(x){
-    // 활성이탈·청구이탈 세트 카드 - 한 카드 안을 반으로 나눠 각각 눌러서 해당 거래처 리스트로
-    if(x[0]==='churnSet'){
-      return '<div class="kcard churnSet">'
-        +'<div class="churnHalf" onclick="setStFilter(\'nosync\')"><div class="klbl">활성이탈 ▼</div><div class="kval">'+k.noSyncExcluded+'처</div>'
-        +'<div class="khint">'+TH+'명 이상 '+k.thresholdMet+'처 중</div></div>'
-        +'<div class="churnHalf churnClaim" onclick="setStFilter(\'claimchurn\')"><div class="klbl">청구이탈 ▼</div><div class="kval">'+k.claimChurn+'처</div>'
-        +'<div class="khint">전월 청구 '+k.prevClaimCnt+'처 중</div></div></div>';
-    }
     return '<div class="kcard '+x[0]+'" onclick="setStFilter(\''+x[4]+'\')"><div class="klbl">'+x[1]+' ▼</div><div class="kval">'+x[2]+'</div><div class="khint">'+x[3]+'</div></div>';
   }).join('');
-  var kg=document.getElementById('st-kpi'); if(kg) kg.classList.toggle('kpiGrid-churnSet', ST_CHURN_LAYOUT==='A');
   var r=officeRows();
   // "평가기준 대응": 예전엔 익월부터 12월까지("미래"만) 목표 대비 예상등급만 보여줬는데, 지난달들은
   // 실제로 몇 등급이었는지 안 보여서 알기 어렵다는 지적 - 7~12월(하반기 목표 파일이 커버하는 전체
@@ -7029,7 +7007,7 @@ function renderStKPI(){
       if(ec.officeForecast!=null && ec.officeTarget){
         var bLine=Math.ceil(ec.officeTarget*60/100);
         var officeNeed=bLine-ec.officeForecast;
-        var basisTag=' <span style="color:var(--t3);font-weight:700" title="마감예측 = 전월마감 + 당월신규 (회사가 사무소 등급을 매기는 기준, 현재 활성처 기준과 다름)">*마감예측 기준</span>';
+        var basisTag=' <span style="color:var(--t3);font-weight:700;white-space:nowrap" title="마감예측 = 전월마감 + 당월신규 (회사가 사무소 등급을 매기는 기준, 현재 활성처 기준과 다름)">*마감예측 기준</span>';
         officeLine=(officeNeed>0
           ?('<span style="color:#8A6800">사무소 B등급까지 '+officeNeed+'처 필요 (전원 100% 인정)</span>')
           :'<span style="color:#1048A0">사무소 '+(ec.officeGrade||'B')+'등급 (전원 100% 인정)</span>')+basisTag;
@@ -7049,7 +7027,7 @@ function renderStKPI(){
         newGapRow=evalRow('GAP(등급 미달분)', (g>0?'+':'')+companyMoney(g), {color:(g<0?'#B01A1A':'#1048A0'), borderTop:true});
       }
       evalMinis.push(['evalWeighted','공식 인정 청구금액'+estBadge+' <span style="font-size:9px;font-weight:700;color:#0369A1;background:#E0F2FE;border-radius:999px;padding:1px 5px;vertical-align:middle">등급반영</span>',
-        '<span style="font-size:24px">'+companyMoney(bigAmt)+'</span><span style="font-size:12px;font-weight:700;color:var(--t3);margin-left:3px">천원</span>'+splitLine+newGapRow+gradeMix,
+        '<span style="font-size:24px;color:#C62828">'+companyMoney(bigAmt)+'</span><span style="font-size:12px;font-weight:700;color:var(--t3);margin-left:3px">천원</span>'+splitLine+newGapRow+gradeMix,
         officeLine, null]);
     }
     // %를 위 KPI 카드들처럼 포인트색(골드)으로 큼직하게, 아래 설명(일만사처/청구처)은 줄바꿈+여백을
@@ -7060,13 +7038,12 @@ function renderStKPI(){
       '<span class="rate-big">'+ec.rate+'%</span><span class="rate-bar"><i style="width:'+Math.max(0,Math.min(100,ec.rate))+'%"></i></span>',
       '<span class="rate-sub">일만사처 '+ec.evalCnt+'처 중 <b>청구처 '+ec.claimCnt+'처</b></span>', null]);
   }
-  // "20명 전환후보" 미니카드는 4명미만/4명이상/40명이상/100명이상 구간으로 필터를 정리해달라는
-  // 피드백에 맞춰 제거(사용자 확인) - 40명 전환후보는 그대로 유지
-  var minis=monthMinis.concat(evalMinis).concat([
-    ST_CHURN_LAYOUT==='A'
-      ? ['c40','40명 전환후보',r.filter(function(c){var p=c.patients||0;return p>=35&&p<=39;}).length+'처','일만사&웰체크 35~39명처','cand40']
-      : ['claimChurn','청구이탈',k.claimChurn+'처','전월 청구처 '+k.prevClaimCnt+'처 중<br>당월 청구 없는 처','claimchurn']
-  ]);
+  // 카드 순서(사용자 확인): 등급 현황 / 공식 인정 청구금액 / 실제 청구금액 / 청구이탈 / 청구전환율.
+  // "40명 전환후보" 카드는 빼고 그 자리를 청구이탈로(거래처 목록의 40명 전환후보 필터 버튼은 그대로 남김)
+  var evalByKey={}; evalMinis.forEach(function(x){ evalByKey[x[0]]=x; });
+  var claimChurnCard=['claimChurn','청구이탈','<span class="churn-big">'+k.claimChurn+'처</span>',
+    '전월 청구 있음 '+k.prevClaimCnt+'처 중<br><span style="color:#B01A1A;font-weight:700;white-space:nowrap">→ 당월 청구 없음 '+k.claimChurn+'처</span>','claimchurn'];
+  var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, claimChurnCard, evalByKey.evalRate].filter(Boolean));
   document.getElementById('st-mini').innerHTML=minis.map(function(x){
     // "일만사 평가·청구"(GAP) 카드는 다른 미니카드처럼 목록 필터가 아니라 월별 드릴다운 팝업을 여는
     // 특수 케이스라, setStFilter가 아니라 별도 함수를 바로 붙임
