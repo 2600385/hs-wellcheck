@@ -397,6 +397,17 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .gradePill.gradePill-projected.g-C{border:1.3px solid #f3c3ca}
 .redCard{background:#FFF6F6!important;border:2px solid #E9B9B9!important}
 .redCard .kval,.redCard .klbl{color:#B84242!important}
+/* 활성이탈·청구이탈 세트 카드 - 카드 하나를 반으로 나눠 각각 클릭(각자 리스트 필터). 대신 현재 활성처 칸을 조금 줄임 */
+.kpiGrid.kpiGrid-churnSet{grid-template-columns:1.3fr 1.75fr .95fr .95fr .95fr}
+.kcard.churnSet{flex-direction:row;padding:0;background:#FFF6F6;border:2px solid #E9B9B9;cursor:default}
+.kcard.churnSet:hover{transform:none}
+.churnHalf{flex:1 1 0;min-width:0;padding:18px 16px;display:flex;flex-direction:column;cursor:pointer;border-radius:16px 0 0 16px}
+.churnHalf:hover{background:rgba(233,185,185,.16)}
+.churnHalf+.churnHalf{border-left:1.5px dashed #E9B9B9;border-radius:0 16px 16px 0}
+.churnHalf .klbl,.churnHalf .kval{color:#B84242}
+.churnClaim .klbl,.churnClaim .kval{color:#C0562B}
+.miniCard.claimChurn{border-top:4px solid #E9B9B9;background:#FFF9F9}
+.miniCard.claimChurn b{color:#B84242}
 .diffKpi{background:#F3FBF6!important;border:2px solid #BDE4CC!important}
 .diffKpi .kval{color:#15803d}
 .newKpi{background:#F3FAFF!important;border:2px solid #CBE3F6!important}
@@ -468,9 +479,24 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .eval-row-val{font-size:20px;font-weight:800}
 .eval-row-lbl-big{font-size:15px}
 .eval-row-val-big{font-size:26px}
-/* 청구전환율 카드의 % - 위 KPI 카드들처럼 포인트색으로 큼직하게 */
-.rate-big{font-size:38px;font-weight:900;color:#B8860B}
-.rate-sub{display:block;margin-top:10px;line-height:1.6;font-size:12.5px}
+/* 7~12월 등급 현황 - 달마다 한 줄(월 · 등급 · 청구금액) */
+.mg-legend{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:9.5px;color:var(--t3);font-weight:700;margin:2px 0 6px}
+.mg-list{display:flex;flex-direction:column;gap:3px}
+.mg-row{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:2px 5px;border-radius:7px;color:var(--t1)}
+.mg-row .gradePill{margin-left:0;justify-self:start}
+.mg-cur{background:#F4EFFF}
+.mg-amt{text-align:right;font-variant-numeric:tabular-nums;color:#4a4038;white-space:nowrap}
+.mg-amt i{font-style:normal;font-size:9px;font-weight:700;color:#B26A00;margin-left:3px}
+.mg-m{white-space:nowrap}
+.mg-none{font-size:11px;color:var(--t3)}
+/* 청구전환율 카드의 % - 크게 + 진행 막대 + 설명을 한 덩어리로 카드 가운데에 모음 */
+.miniCard.evalRate b{margin-top:auto}
+.miniCard.evalRate .khint{margin-top:0;margin-bottom:auto;padding-top:8px}
+.rate-big{display:block;font-size:60px;line-height:1;font-weight:900;color:#B8860B;letter-spacing:-1px}
+.rate-bar{display:block;height:8px;border-radius:999px;background:#F3E7C9;margin-top:12px;overflow:hidden}
+.rate-bar i{display:block;height:100%;background:#E0B040;border-radius:999px}
+.rate-sub{display:block;line-height:1.5;font-size:12.5px}
+.rate-sub b{display:inline;font-size:inherit;margin:0;font-weight:900;color:#8A6800;white-space:nowrap}
 .chartBox2{height:420px}
 .stFilters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .stFilters button{height:34px;border:1px solid #e0d2c4;background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;color:#6b5d52;font-family:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px}
@@ -480,7 +506,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    더 옅은 파스텔로 다시 조정. "20명 전환후보"/"10명 미만"은 4단계 구간과 중복돼 제거함(사용자
    확인). 나머지(전체/현재 활성처/당월 활성처/당월 증감)도 기존처럼 무채색 유지. */
 .stFilters button.f-newly{background:#EAF4FC;border-color:#B8DCF3;color:#2F78B7}
-.stFilters button.f-nosync{background:#FCEEEE;border-color:#EFC4C4;color:#B0524F}
+.stFilters button.f-nosync,.stFilters button.f-claimchurn{background:#FCEEEE;border-color:#EFC4C4;color:#B0524F}
 .stFilters button.f-cand40{background:#EFFAF3;border-color:#B7E0C4;color:#3E8F5D}
 .stFilters button.f-lt20{background:#FBF4EC;border-color:#E9DCC7;color:#A6906F}
 .stFilters button.f-q3{background:#F6EBDC;border-color:#DFCBAD;color:#93805F}
@@ -701,8 +727,17 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   .eval-row-val{font-size:16px!important}
   .eval-row-lbl-big{font-size:12.5px!important}
   .eval-row-val-big{font-size:20px!important}
-  .rate-big{font-size:24px!important}
-  .rate-sub{font-size:11px!important;margin-top:6px!important;line-height:1.7!important}
+  .rate-big{font-size:36px!important}
+  .rate-bar{height:6px;margin-top:8px}
+  .rate-sub{font-size:11px!important;line-height:1.5!important}
+  #st-kpi.kpiGrid>.churnSet{flex:0 0 76vw;max-width:300px;padding:0!important}
+  .churnHalf{padding:11px!important}
+  .miniGrid>.mNext{flex-basis:62vw;max-width:230px}
+  /* 공식 인정 청구금액 카드는 담당자 칩이 많아 170px 폭에선 혼자 300px 넘게 길어지고, 옆 카드들까지 그 높이로
+     늘어나 빈 공간이 컸음 - 이 카드만 넓혀서 줄 수를 줄임 */
+  .miniGrid>.evalWeighted{flex-basis:68vw;max-width:260px}
+  .mg-legend{font-size:8.5px}
+  .mg-row{font-size:11.5px;grid-template-columns:30px auto 1fr;gap:4px;padding:1px 3px}
   /* 그래프(차트)도 PC 높이(420px) 그대로면 폰에서 스크롤을 너무 많이 잡아먹어서 "PC 툴 같다"는
      지적의 큰 원인이었음 - 모바일에서는 확 낮춤 */
   .chartBox2{height:220px!important}
@@ -6805,8 +6840,29 @@ function stKpiData(){
   var GRADE_PCTS=[{grade:'B',pct:60},{grade:'A',pct:80},{grade:'S',pct:100}];
   var gradeNeeds=GRADE_PCTS.filter(function(g){ return achievement<g.pct; })
     .map(function(g){ return {grade:g.grade, need:Math.max(0,Math.ceil(target*g.pct/100)-active)}; });
-  return {active:active,target:target,achievement:achievement,grade:grade,gradeNeeds:gradeNeeds,thresholdMet:thresholdMet,nonOnlyActive:nonOnlyActive,newly:newly,crossed:crossed,newPatientsGain:newPatientsGain,unreliableCount:unreliableCount,unreliableNowSum:unreliableNowSum,threshold:TH,noSyncExcluded:noSyncExcluded};
+  var cc=claimChurnInfo();
+  return {active:active,target:target,achievement:achievement,grade:grade,gradeNeeds:gradeNeeds,thresholdMet:thresholdMet,nonOnlyActive:nonOnlyActive,newly:newly,crossed:crossed,newPatientsGain:newPatientsGain,unreliableCount:unreliableCount,unreliableNowSum:unreliableNowSum,threshold:TH,noSyncExcluded:noSyncExcluded,
+    claimChurn:cc.churnCnt, prevClaimCnt:cc.prevCnt};
 }
+// "청구이탈": 전월에 청구가 있었는데(clinic_claims 전월 claim>0) 이번달엔 아직 청구가 한 건도 없는 거래처.
+// clinic_claims 이번달 행은 나침반 동기화로 매일 갱신됨. 월중엔 아직 청구 시기가 안 된 곳도 섞여 있을 수 있음.
+// 카드 숫자(stKpiData)와 카드 클릭 시 리스트(stFilterRows 'claimchurn')가 같은 기준을 쓰도록 한 곳에서 계산.
+function claimChurnInfo(){
+  var ids={}; officeRows().forEach(function(c){ if(c.id) ids[c.id]=1; });
+  var cmPrev=prevMonthStr(), cmNow=todayMonthStr();
+  var prevAmt={}, nowHas={};
+  CLINIC_CLAIMS.forEach(function(x){
+    if(!ids[x.clinic_id]||!((x.claim||0)>0)) return;
+    var m=String(x.month).slice(0,7);
+    if(m===cmPrev) prevAmt[x.clinic_id]=x.claim;
+    else if(m===cmNow) nowHas[x.clinic_id]=1;
+  });
+  var churn={}, churnCnt=0, prevCnt=0;
+  Object.keys(prevAmt).forEach(function(id){ prevCnt++; if(!nowHas[id]){ churn[id]=prevAmt[id]; churnCnt++; } });
+  return {churn:churn, churnCnt:churnCnt, prevCnt:prevCnt};
+}
+// [시안] A = 현재 지표에 활성이탈·청구이탈 세트 카드 / B = 평가기준 대응의 40명 전환후보 자리에 청구이탈 카드
+var ST_CHURN_LAYOUT='A';
 function renderStKPI(){
   var k=stKpiData();
   var stTitleEl=document.getElementById('strategy-title');
@@ -6871,14 +6927,25 @@ function renderStKPI(){
     // "당월이력없음": 일만사&웰체크 TH명 이상인데 회사 공식 활성처 판정엔 못 든 거래처 - 큰 글씨(메인
     // 숫자)로 이 값을 보여주고, 하단엔 "TH명 이상 전체 처수 중 → 당월이력없음 처수"로 몇 처 중 몇 처가
     // 빠졌는지 한눈에 보이게 한다. 클릭하면 정확히 그 거래처들(nosync 필터)만 리스트로.
-    ['redCard','당월이력없음',k.noSyncExcluded+'처','일만사&웰체크 '+TH+'명 이상 '+k.thresholdMet+'처 중 → <span style="color:#B01A1A;font-weight:700">당월이력없음 '+k.noSyncExcluded+'처</span>','nosync'],
+    ST_CHURN_LAYOUT==='A'
+      ? ['churnSet','','','','']
+      : ['redCard','활성이탈',k.noSyncExcluded+'처','일만사&웰체크 '+TH+'명 이상 '+k.thresholdMet+'처 중 → <span style="color:#B01A1A;font-weight:700">활성이탈 '+k.noSyncExcluded+'처</span>','nosync'],
     ['diffKpi','당월 활성처 증감','+'+k.crossed+'처','전월 마감 대비 '+TH+'명, 40명 달성처'+unreliableNote,'crossed'],
     ['diffKpi','당월 신규 활성환자','+'+k.newPatientsGain+'명','당월 순수 신규 가입 환자수'+unreliableNote,'pdiff'],
     ['newKpi','신규 거래처',k.newly+'처','당월 신규처 확보'+unreliableNote,'newly']
   ];
   document.getElementById('st-kpi').innerHTML=kpis.map(function(x){
+    // 활성이탈·청구이탈 세트 카드 - 한 카드 안을 반으로 나눠 각각 눌러서 해당 거래처 리스트로
+    if(x[0]==='churnSet'){
+      return '<div class="kcard churnSet">'
+        +'<div class="churnHalf" onclick="setStFilter(\'nosync\')"><div class="klbl">활성이탈 ▼</div><div class="kval">'+k.noSyncExcluded+'처</div>'
+        +'<div class="khint">'+TH+'명 이상 '+k.thresholdMet+'처 중</div></div>'
+        +'<div class="churnHalf churnClaim" onclick="setStFilter(\'claimchurn\')"><div class="klbl">청구이탈 ▼</div><div class="kval">'+k.claimChurn+'처</div>'
+        +'<div class="khint">전월 청구 '+k.prevClaimCnt+'처 중</div></div></div>';
+    }
     return '<div class="kcard '+x[0]+'" onclick="setStFilter(\''+x[4]+'\')"><div class="klbl">'+x[1]+' ▼</div><div class="kval">'+x[2]+'</div><div class="khint">'+x[3]+'</div></div>';
   }).join('');
+  var kg=document.getElementById('st-kpi'); if(kg) kg.classList.toggle('kpiGrid-churnSet', ST_CHURN_LAYOUT==='A');
   var r=officeRows();
   // "평가기준 대응": 예전엔 익월부터 12월까지("미래"만) 목표 대비 예상등급만 보여줬는데, 지난달들은
   // 실제로 몇 등급이었는지 안 보여서 알기 어렵다는 지적 - 7~12월(하반기 목표 파일이 커버하는 전체
@@ -6889,14 +6956,22 @@ function renderStKPI(){
   var monthsList=[7,8,9,10,11,12];
   // 배지 텍스트("확정"/"예상")를 매 줄마다 따로 안 붙이고, 등급 배지 자체의 스타일(꽉 참=확정,
   // 테두리만=예상)로 구분해서 줄마다 정보량을 줄임 - 범례는 카드 맨 위에 한 번만 표기.
-  var legend='<div style="font-size:9.5px;color:var(--t3);font-weight:700;margin-bottom:4px">'
-    +'<span class="gradePill gradePill-sm gradePill-confirmed" style="margin-left:0">확정</span> 청구마감 반영 · '
-    +'<span class="gradePill gradePill-sm gradePill-projected">예상</span> 현재 활성처 기준</div>';
-  var monthLines=legend+'<div class="month-grid">'+monthsList.map(function(mm){
+  // 달마다 한 줄씩 "7월 [48% C등급] 청구 46,682" - 2열 배치는 카드 안 여백이 커 보여서(사용자 확인)
+  // 세로 한 줄씩으로 바꾸고 그 달 사무소 청구금액(나침반 월별 지표, 천원)을 오른쪽에 붙임
+  var legend='<div class="mg-legend">'
+    +'<span><span class="gradePill gradePill-sm gradePill-confirmed" style="margin-left:0">확정</span> 마감 · '
+    +'<span class="gradePill gradePill-sm gradePill-projected">예상</span> 현재 기준</span><span>청구(천원)</span></div>';
+  var curMStr=String(todayMonthStr()).slice(0,7), thisYearMg=new Date().getFullYear();
+  var monthLines=legend+'<div class="mg-list">'+monthsList.map(function(mm){
     var a=officeMonthGrade(mm);
-    if(a.th==null) return '<span class="month-line">'+mm+'월 목표 데이터 없음</span>';
-    var pillCls=(a.official?'gradePill-confirmed':'gradePill-projected')+' '+gradeClass(a.grade);
-    return '<span class="month-line">'+mm+'월 <span class="gradePill gradePill-sm '+pillCls+'">'+a.pct+'% '+a.grade+'등급</span></span>';
+    var mStr=thisYearMg+'-'+(mm<10?'0'+mm:mm);
+    var isCur=mStr===curMStr, isFuture=mStr>curMStr;
+    var nbO=nbOfficeMonth(mStr);
+    var amt=(!isFuture&&nbO&&nbO.bill_amt!=null)?companyMoney(nbO.bill_amt):'-';
+    var pill=a.th==null?'<span class="mg-none">목표 없음</span>'
+      :'<span class="gradePill gradePill-sm '+(a.official?'gradePill-confirmed':'gradePill-projected')+' '+gradeClass(a.grade)+'">'+a.pct+'% '+a.grade+'등급</span>';
+    return '<div class="mg-row'+(isCur?' mg-cur':'')+'"><span class="mg-m">'+mm+'월</span>'+pill
+      +'<span class="mg-amt">'+amt+(isCur&&amt!=='-'?'<i>진행중</i>':'')+'</span></div>';
   }).join('')+'</div>';
   // 카드 클릭 시 하단 리스트로 이동하지 않고(다른 미니카드와 달리 이 카드는 목록 필터링이 의미가
   // 없음 - 등급은 사무소 전체 지표라 개별 거래처 리스트로 안 이어짐) MR 카드처럼 월별 상세 팝업으로
@@ -6979,14 +7054,18 @@ function renderStKPI(){
     }
     // %를 위 KPI 카드들처럼 포인트색(골드)으로 큼직하게, 아래 설명(일만사처/청구처)은 줄바꿈+여백을
     // 둬서 카드 안에 고르게 퍼지도록 함(예전엔 %만 크고 나머진 카드 위쪽에 작게 몰려 있어 불균형했음).
+    // 청구전환율: %를 훨씬 크게, 바로 밑에 진행 막대 + "일만사처 중 청구처"를 붙여서 카드 가운데에 모음
+    // (예전엔 %는 위, 설명은 맨 아래로 떨어져서 가운데가 휑했음 - 사용자 확인)
     evalMinis.push(['evalRate','청구전환율'+estBadge,
-      '<span class="rate-big">'+ec.rate+'%</span>',
-      '<span class="rate-sub">일만사처 '+ec.evalCnt+'처 · 청구처 '+ec.claimCnt+'처</span>', null]);
+      '<span class="rate-big">'+ec.rate+'%</span><span class="rate-bar"><i style="width:'+Math.max(0,Math.min(100,ec.rate))+'%"></i></span>',
+      '<span class="rate-sub">일만사처 '+ec.evalCnt+'처 중 <b>청구처 '+ec.claimCnt+'처</b></span>', null]);
   }
   // "20명 전환후보" 미니카드는 4명미만/4명이상/40명이상/100명이상 구간으로 필터를 정리해달라는
   // 피드백에 맞춰 제거(사용자 확인) - 40명 전환후보는 그대로 유지
   var minis=monthMinis.concat(evalMinis).concat([
-    ['c40','40명 전환후보',r.filter(function(c){var p=c.patients||0;return p>=35&&p<=39;}).length+'처','일만사&웰체크 35~39명처','cand40']
+    ST_CHURN_LAYOUT==='A'
+      ? ['c40','40명 전환후보',r.filter(function(c){var p=c.patients||0;return p>=35&&p<=39;}).length+'처','일만사&웰체크 35~39명처','cand40']
+      : ['claimChurn','청구이탈',k.claimChurn+'처','전월 청구처 '+k.prevClaimCnt+'처 중<br>당월 청구 없는 처','claimchurn']
   ]);
   document.getElementById('st-mini').innerHTML=minis.map(function(x){
     // "일만사 평가·청구"(GAP) 카드는 다른 미니카드처럼 목록 필터가 아니라 월별 드릴다운 팝업을 여는
@@ -7485,14 +7564,14 @@ function renderStTrend(){
 function stFilterDefs(){
   var TH=activeThreshold(todayMonthStr());
   return [
-    [['all','전체'],['active','현재 활성처'],['nosync','당월이력없음']],
+    [['all','전체'],['active','현재 활성처'],['nosync','활성이탈'],['claimchurn','청구이탈']],
     [['newly','신규 거래처'],['crossed','당월 활성처'],['pdiff','당월 증감']],
     [['cand40','40명 전환후보'],['lt20',TH+'명 미만'],['q3',TH+'명 이상'],['q4','40명 이상'],['q100','100명 이상']]
   ];
 }
 function stTitles(){
   var TH=activeThreshold(todayMonthStr());
-  return {all:'전체 거래처',active:'현재 활성처',nosync:'당월이력없음 거래처',newly:'신규 거래처',crossed:'당월 활성처 증감',pdiff:'당월 신규 활성환자',cand40:'40명 전환 후보',lt20:TH+'명 미만 거래처',q3:TH+'명 이상 실제 활성처',q4:'40명 이상 실제 활성처',q100:'100명 이상 실제 활성처'};
+  return {all:'전체 거래처',active:'현재 활성처',nosync:'활성이탈 거래처',claimchurn:'청구이탈 거래처 (전월 청구 → 당월 청구 없음)',newly:'신규 거래처',crossed:'당월 활성처 증감',pdiff:'당월 신규 활성환자',cand40:'40명 전환 후보',lt20:TH+'명 미만 거래처',q3:TH+'명 이상 실제 활성처',q4:'40명 이상 실제 활성처',q100:'100명 이상 실제 활성처'};
 }
 var stMR='all'; // 거래처 리스트(담당자별) 탭의 담당자 필터
 function setStFilter(f){ stFilter=f; renderStFilters(); renderStTable(); var t=document.getElementById('st-table'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -7532,6 +7611,7 @@ function stFilterRows(){
     case 'active': return r.filter(liveActive);
     // "당월이력없음": 일만사&웰체크 문턱(TH명)은 넘겼는데 공식 활성처가 아닌 거래처(빨간 카드 클릭 시 리스트) - stKpiData의 noSyncExcluded와 동일 기준
     case 'nosync': return r.filter(function(c){ return p(c)>=TH && !c.isActive; });
+    case 'claimchurn': { var ch=claimChurnInfo().churn; return r.filter(function(c){ return c.id&&ch.hasOwnProperty(c.id); }); }
     case 'newly': return r.filter(function(c){return !unreliablePrev(c)&&pp(c)===0&&p(c)>0;});
     case 'crossed': return r.filter(function(c){return !unreliablePrev(c)&&((pp(c)<TH&&p(c)>=TH)||(pp(c)<40&&p(c)>=40));});
     case 'pdiff': return r.filter(function(c){return !unreliablePrev(c)&&p(c)-pp(c)>0;}); // 순수 신규 증가분만(감소분 제외), 베이스라인 불확실한 곳 제외
@@ -7626,6 +7706,7 @@ function renderStTable(){
   var el=document.getElementById('st-table');
   var rawPrevMapSort=rawSnapshotPrevMap();
   var cpSort=function(c){ return (c.biz_no&&rawPrevMapSort.hasOwnProperty(c.biz_no))?rawPrevMapSort[c.biz_no]:(c.prevPatients||0); };
+  var churnAmt=stFilter==='claimchurn'?claimChurnInfo().churn:{};
   var rows=stFilterRows().slice().sort(function(a,b){
     if(ST_TABLE_SORT.field){
       var val=function(c){
@@ -7644,6 +7725,7 @@ function renderStTable(){
       return ST_TABLE_SORT.dir===1?cmp:-cmp;
     }
     if(stFilter==='pdiff') return ((b.patients||0)-cpSort(b))-((a.patients||0)-cpSort(a));
+    if(stFilter==='claimchurn'){ var chA=churnAmt[a.id]||0, chB=churnAmt[b.id]||0; if(chA!==chB) return chB-chA; } // 전월 청구 큰 곳부터
     return (b.patients||0)-(a.patients||0)||String(a.name).localeCompare(String(b.name),'ko');
   });
   var title=stTitles()[stFilter]||'거래처 리스트';
