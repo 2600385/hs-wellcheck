@@ -428,6 +428,8 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    ('다음달'은 매달 바뀌므로) 달과 무관한 고정 클래스명(mNext)으로 둠. 테두리색은 주황 대신
    연보라 파스텔톤으로(다른 카드들과 안 겹치게) 변경 */
 .miniCard.mNext{border-top:4px solid #C6B8EA}
+.edu-stat-grid>div{padding-left:4px !important;padding-right:4px !important}
+.edu-stat-grid>div>div:first-child{white-space:nowrap}
 .mrGoalGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
 .mrGoalChip{border:1px solid #F0D9A8;background:#FFFBF3;border-radius:12px;padding:9px 12px;cursor:pointer;min-width:0}
 .mgc-hd{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;white-space:nowrap}
@@ -967,10 +969,10 @@ td.drillable:hover .drill-ic{color:var(--dw)}
     <div class="bot-panels">
       <div class="pnl">
         <div class="pnl-title">⚠️ <span style="color:#B01A1A">2026년 교육이수 현황</span></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-bottom:8px">
+        <div class="edu-stat-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px">
           <div style="background:var(--bg2);border-radius:var(--r);padding:7px 8px;text-align:center;cursor:pointer" onclick="showEduList('all',event)">
             <div style="font-size:16px;font-weight:700;color:var(--t1)" id="edu-total">—</div>
-            <div style="font-size:9px;color:var(--t2)">총 대상</div>
+            <div style="font-size:9px;color:var(--t2);word-break:keep-all;line-height:1.25">26년도 청구발생처</div>
           </div>
           <div style="background:#E4F5EE;border-radius:var(--r);padding:7px 8px;text-align:center;cursor:pointer" onclick="showEduList('done',event)">
             <div style="font-size:16px;font-weight:700;color:#145C38" id="edu-done">—</div>
@@ -8290,7 +8292,9 @@ function updateEduStats(){
   var rows=officeRows(); // 전국 CLINICS 전체가 아니라 현재 사무소 것만 집계해야 함
   var total = rows.filter(function(c){ return c.ilmansa==='참여'; }).length;
   var done  = rows.filter(function(c){ return c.ilmansa==='참여' && c.edu==='이수'; }).length;
-  var notyet= rows.filter(function(c){ return c.ilmansa==='참여' && c.edu==='미이수'; }).length;
+  // 미이수 = 청구발생처(일만사 참여) 중 이수가 아닌 곳 전부 - 교육이수를 한 번도 기록 안 한 거래처는 edu 값이
+  // '해당없음'(기본값)으로 남아 있어서 edu==='미이수'로만 세면 0곳으로 나오던 문제(12/13, 경인1 69곳 중 30곳)
+  var notyet= rows.filter(function(c){ return c.ilmansa==='참여' && c.edu!=='이수'; }).length;
 
   var et=document.getElementById('edu-total');
   var en=document.getElementById('edu-notyet');
@@ -8539,14 +8543,14 @@ function showEduList(type, event) {
   if(event) event.stopPropagation();
   var existing=document.getElementById('edu-list-popup');
   if(existing){ existing.remove(); return; }
-  var filtered=CLINICS.filter(function(c){ return c.ilmansa==='참여'; });
+  var filtered=officeRows().filter(function(c){ return c.ilmansa==='참여'; }); // 패널 숫자(updateEduStats)와 같은 기준
   if(type==='done') filtered=filtered.filter(function(c){ return c.edu==='이수'; });
-  if(type==='notyet') filtered=filtered.filter(function(c){ return c.edu==='미이수'; });
+  if(type==='notyet') filtered=filtered.filter(function(c){ return c.edu!=='이수'; });
   var titleHtml=type==='done'
     ?'<span style="color:#145C38">✅ 이수 거래처</span>'
     :type==='notyet'
     ?'<span style="color:#B01A1A">❗ 미이수 거래처</span>'
-    :'교육이수 대상 전체';
+    :'26년도 청구발생처 전체';
   var popup=document.createElement('div');
   popup.id='edu-list-popup';
   popup.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:500;background:var(--white);border:0.5px solid var(--bd2);border-radius:var(--rl);padding:16px;box-shadow:0 8px 32px rgba(0,0,0,.15);width:320px;max-height:420px;display:flex;flex-direction:column';
