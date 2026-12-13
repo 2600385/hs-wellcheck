@@ -428,7 +428,17 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    ('다음달'은 매달 바뀌므로) 달과 무관한 고정 클래스명(mNext)으로 둠. 테두리색은 주황 대신
    연보라 파스텔톤으로(다른 카드들과 안 겹치게) 변경 */
 .miniCard.mNext{border-top:4px solid #C6B8EA}
-.mrGoalChip{border:1px solid #F0D9A8;background:#FFFBF3;border-radius:12px;padding:9px 12px;cursor:pointer;min-width:132px}
+.mrGoalGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.mrGoalChip{border:1px solid #F0D9A8;background:#FFFBF3;border-radius:12px;padding:9px 12px;cursor:pointer;min-width:0}
+.mgc-hd{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.mgc-name{overflow:hidden;text-overflow:ellipsis}
+.mgc-chev{margin-left:auto;color:var(--t3);font-weight:700}
+.mgc-act{margin-top:4px}
+.mgc-act b{font-size:18px}
+.mgc-now{color:var(--t3);font-size:11px}
+.mgc-goal{font-size:11px;font-weight:700}
+.mgc-claim{margin-top:3px;font-size:11px;font-weight:800}
+.mgc-m{display:none}
 .mrGoalChip:hover{box-shadow:0 4px 12px rgba(178,106,0,.12);border-color:#F6B37C}
 /* 청구기준 대응(예전엔 하단 별도 섹션이었음)을 미니카드로 합쳐서 여기로 옮김 - 청구금액 계열 색(골드).
    [2026-10월] 청구카드를 "실제 청구금액"(evalScore, 등급 무관 - 회색으로 격하)과 "공식 인정
@@ -620,6 +630,19 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   .install-fab b{font-size:12.5px;font-weight:700;color:#3A4A6E}
   .install-fab-pc,.install-fab-sub,.install-fab-chev{display:none}
   .sb-install-mobile{display:block}
+  /* 담당자별 목표: 한 줄 3칸 압축형 */
+  #st-mr-cards{padding:8px !important}
+  .mrGoalGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .mrGoalChip{padding:7px 7px 8px;border-radius:10px}
+  .mgc-hd{gap:4px;font-size:12px}
+  .mgc-hd .gradePill-sm{padding:1px 5px;font-size:10px}
+  .mgc-chev,.mgc-now,.mgc-pc{display:none}
+  .mgc-m{display:inline}
+  .mgc-act{margin-top:3px}
+  .mgc-act b{font-size:17px}
+  .mgc-goal{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgc-claim{font-size:10.5px;margin-top:2px;line-height:1.35;word-break:keep-all}
+  .mgc-rate{display:block;font-size:10px;font-weight:700}
   .mobile-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:250;height:60px;padding-bottom:env(safe-area-inset-bottom);background:var(--dw-l);border-top:2px solid var(--dw);box-shadow:0 -2px 12px rgba(0,0,0,.07);overflow:visible}
   .mtab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:none;background:none;font-family:inherit;color:var(--t2);cursor:pointer;padding:0}
   .mtab.mtab-active{color:var(--dw)}
@@ -7012,7 +7035,10 @@ function renderStMrCards(){
     return !!(m.emp_no&&MR_CLAIMS.some(function(r){ return r.mr_sabun===m.emp_no&&String(r.month).slice(0,7)===mon; }));
   });
   if(!mgrs.length){ el.innerHTML='<div class="sub" style="padding:8px 0">등록된 담당자가 없어요.</div>'; return; }
-  el.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:10px">'
+  // 카드 크기가 이름·금액 길이에 따라 제각각이라 줄마다 개수가 달라 지저분하다는 피드백(12/13) -
+  // 같은 크기 격자(grid)로: PC는 한 줄에 들어가는 만큼 같은 폭, 모바일은 한 줄 3칸 압축형
+  // (모바일에선 "담당·등급·현재·당월목표·인정 청구" 같은 긴 말은 숨기고 숫자 위주로)
+  el.innerHTML='<div class="mrGoalGrid">'
     +mgrs.map(function(m){
       var t=m.emp_no?h2MrTarget(m.emp_no,todayMonthStr()):null;
       var active=mrActiveCount(m.code);
@@ -7020,7 +7046,7 @@ function renderStMrCards(){
       // 단, 이건 항상 "지금 기준"뿐이다(청구현황 베이스라인이 사무소 단위로만 내려와서 개인별
       // "지난달 실제 확정" 수치는 회사도 안 줌 - 그래서 사무소 카드처럼 확정/예상 구분은 없음).
       var pct=t?Math.round(active/t*100):null;
-      var gradeHtml=pct!=null?(' <span class="gradePill gradePill-sm '+gradeClass(achievementGrade(pct))+'">'+achievementGrade(pct)+'등급</span>'):'';
+      var gradeHtml=pct!=null?(' <span class="gradePill gradePill-sm '+gradeClass(achievementGrade(pct))+'">'+achievementGrade(pct)+'<span class="mgc-pc">등급</span></span>'):'';
       // 카드에서 바로 "지금 등급 기준으로 인정되는 청구금액"이 보이게 요약 한 줄(상세는 팝업) -
       // 50% 인정이면 빨강, 100%면 파랑(사용자 확인)
       // 빨간 글씨가 카드마다 여러 줄이라 지저분하다는 피드백 - 등급 색은 이름 옆 뱃지 하나가 맡고,
@@ -7028,12 +7054,12 @@ function renderStMrCards(){
       var mc=mrLatestClaim(m), claimLine='';
       if(mc){
         var rate=mc.apply_rate!=null?Number(mc.apply_rate):1;
-        claimLine='<div style="margin-top:3px;font-size:11px;font-weight:800;color:'+(rate<1?'#B01A1A':'#1048A0')+'">인정 청구 '+moneyK(mc.claim_amt_weighted)+' ('+Math.round(rate*100)+'%)</div>';
+        claimLine='<div class="mgc-claim" style="color:'+(rate<1?'#B01A1A':'#1048A0')+'"><span class="mgc-pc">인정 청구 </span><span class="mgc-m">청구 </span>'+moneyK(mc.claim_amt_weighted)+' <span class="mgc-rate">('+Math.round(rate*100)+'%)</span></div>';
       }
       return '<div class="mrGoalChip" onclick="openMrTargetModal(\''+m.code+'\')">'
-        +'<div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px">'+mrCircle(m)+m.name+'담당'+gradeHtml+'<span style="margin-left:auto;color:var(--t3);font-weight:700">›</span></div>'
-        +'<div style="margin-top:4px"><b style="font-size:18px">'+active+'처</b><span style="color:var(--t3);font-size:11px"> 현재</span></div>'
-        +'<div style="font-size:11px;font-weight:700;color:'+(t!=null?'var(--t1)':'var(--t3)')+'">'+(t!=null?('당월목표 '+t+'처 ('+pct+'% 달성)'):'목표 데이터 없음')+'</div>'
+        +'<div class="mgc-hd">'+mrCircle(m)+'<span class="mgc-name">'+m.name+'<span class="mgc-pc">담당</span></span>'+gradeHtml+'<span class="mgc-chev">›</span></div>'
+        +'<div class="mgc-act"><b>'+active+'처</b><span class="mgc-now"> 현재</span></div>'
+        +'<div class="mgc-goal" style="color:'+(t!=null?'var(--t1)':'var(--t3)')+'">'+(t!=null?('<span class="mgc-pc">당월목표 '+t+'처 ('+pct+'% 달성)</span><span class="mgc-m">목표 '+t+' · '+pct+'%</span>'):'<span class="mgc-pc">목표 데이터 없음</span><span class="mgc-m">목표 없음</span>')+'</div>'
         +claimLine+'</div>';
     }).join('')
     +'</div>';
