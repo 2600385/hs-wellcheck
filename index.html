@@ -397,10 +397,9 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .gradePill.gradePill-projected.g-C{border:1.3px solid #f3c3ca}
 .redCard{background:#FFF6F6!important;border:2px solid #E9B9B9!important}
 .redCard .kval,.redCard .klbl{color:#B84242!important}
-.miniCard.claimChurn{border-top:4px solid #E9B9B9;background:#FFF9F9}
-.miniCard.claimChurn b{margin-top:auto}
-.miniCard.claimChurn .khint{margin-top:0;margin-bottom:auto;padding-top:10px;line-height:1.6}
-.churn-big{display:block;font-size:56px;line-height:1;font-weight:900;color:#B84242;letter-spacing:-1px}
+.miniCard.claimChurn .khint{line-height:1.6}
+/* 청구이탈·청구전환율 큰 숫자는 위 현재 지표 카드 숫자(.kcard .kval 36px)와 같은 크기로 통일 */
+.churn-big{display:block;font-size:36px;line-height:1.15;font-weight:950;color:#B84242;letter-spacing:-.5px}
 .diffKpi{background:#F3FBF6!important;border:2px solid #BDE4CC!important}
 .diffKpi .kval{color:#15803d}
 .newKpi{background:#F3FAFF!important;border:2px solid #CBE3F6!important}
@@ -429,7 +428,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    통일함. 클래스명을 'm9'처럼 달 숫자에 묶어두면 그 달이 아닐 땐 스타일이 안 먹는 버그가 생겨서
    ('다음달'은 매달 바뀌므로) 달과 무관한 고정 클래스명(mNext)으로 둠. 테두리색은 주황 대신
    연보라 파스텔톤으로(다른 카드들과 안 겹치게) 변경 */
-.miniCard.mNext{border-top:4px solid #C6B8EA}
+.miniCard.mNext{border-top:4px solid #E6D3B3}
 .edu-stat-grid>div{padding-left:4px !important;padding-right:4px !important}
 .edu-stat-grid>div>div:first-child{white-space:nowrap}
 .mrGoalGrid{display:grid;grid-template-columns:repeat(auto-fill,200px);justify-content:start;gap:10px}
@@ -448,9 +447,8 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    [2026-10월] 청구카드를 "실제 청구금액"(evalScore, 등급 무관 - 회색으로 격하)과 "공식 인정
    청구금액"(evalWeighted, 등급 반영 - 이제 이 카드가 골드 강조) 2개로 분리(사용자 확인: 등급별
    50%/100% 인정률이 생긴 뒤로는 "실제로 인정받는 금액"이 더 중요한 지표가 됨) */
-.miniCard.evalScore{border-top:4px solid #CEC9C2}
-.miniCard.evalWeighted,.miniCard.evalRate{border-top:4px solid #E6C06A}
-.miniCard.evalWeighted{background:#FFFBF2}
+/* 평가기준 대응 카드는 색이 여러 가지라 어지럽다는 지적 - 전부 흰 바탕 + 같은 윗선 한 가지로 통일 */
+.miniCard.evalScore,.miniCard.evalWeighted,.miniCard.evalRate,.miniCard.claimChurn{border-top:4px solid #E6D3B3}
 .gradeMixRow{margin-top:8px;padding-top:8px;border-top:1px dashed #eadfd4;display:flex;flex-wrap:wrap;gap:4px}
 .gradeMixChip{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px}
 .gradeMixChip.g-S{background:#E0F2FE;color:#0369A1}
@@ -466,6 +464,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    유지되도록 폰트 크기를 인라인이 아니라 클래스로 둠) */
 .eval-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
 .eval-row-gap{margin-top:7px;padding-top:7px;border-top:1px dashed #eadfd4}
+.eval-row-sub{display:block;font-size:10.5px;font-weight:700;color:var(--t3);margin-top:1px;text-align:right}
 .eval-row-lbl{font-size:12px;font-weight:800;color:#74695f}
 .eval-row-val{font-size:20px;font-weight:800}
 .eval-row-lbl-big{font-size:15px}
@@ -475,15 +474,13 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .mg-list{display:flex;flex-direction:column;gap:3px}
 .mg-row{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:2px 5px;border-radius:7px;color:var(--t1)}
 .mg-row .gradePill{margin-left:0;justify-self:start}
-.mg-cur{background:#F4EFFF}
+.mg-cur{background:#FBF4E8}
 .mg-amt{text-align:right;font-variant-numeric:tabular-nums;color:#4a4038;white-space:nowrap}
 .mg-amt i{font-style:normal;font-size:9px;font-weight:700;color:#B26A00;margin-left:3px}
 .mg-m{white-space:nowrap}
 .mg-none{font-size:11px;color:var(--t3)}
 /* 청구전환율 카드의 % - 크게 + 진행 막대 + 설명을 한 덩어리로 카드 가운데에 모음 */
-.miniCard.evalRate b{margin-top:auto}
-.miniCard.evalRate .khint{margin-top:0;margin-bottom:auto;padding-top:8px}
-.rate-big{display:block;font-size:60px;line-height:1;font-weight:900;color:#B8860B;letter-spacing:-1px}
+.rate-big{display:block;font-size:36px;line-height:1.15;font-weight:950;color:#B8860B;letter-spacing:-.5px}
 .rate-bar{display:block;height:8px;border-radius:999px;background:#F3E7C9;margin-top:12px;overflow:hidden}
 .rate-bar i{display:block;height:100%;background:#E0B040;border-radius:999px}
 .rate-sub{display:block;line-height:1.5;font-size:12.5px}
@@ -543,8 +540,11 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 /* ===== 모달 ===== */
 .ov{display:none;position:fixed;inset:0;background:rgba(45,41,38,.4);z-index:200;align-items:center;justify-content:center}
 /* 휴대폰 앱 설치 - PC는 우측 하단 고정(반투명, 모달 .ov 200보다 아래), 모바일은 작고 더 투명한 "📱 앱 설치"를 하단 탭바 위에 + 메뉴 안 링크 */
-.install-fab{position:fixed;right:20px;bottom:20px;z-index:190;display:flex;align-items:center;gap:7px;padding:9px 16px 9px 13px;border-radius:999px;border:1px solid rgba(43,62,107,.16);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,.07);font-family:inherit;cursor:pointer;color:var(--t1);line-height:1}
-.install-fab:hover{background:rgba(255,255,255,.8)}
+.install-fab{position:fixed;right:20px;bottom:20px;z-index:190;display:flex;align-items:center;gap:7px;padding:9px 16px 9px 13px;border-radius:999px;border:1px solid rgba(43,62,107,.1);background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.05);font-family:inherit;cursor:pointer;color:var(--t1);line-height:1;transition:background .2s ease,box-shadow .2s ease}
+.install-fab:hover,.install-fab:focus-visible{background:rgba(255,255,255,.88);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+/* 평소엔 "📱 휴대폰 앱 설치"까지만, 마우스를 올리면 "홈 화면에서 바로 열기 ›"가 옆으로 펼쳐짐(사용자 확인) */
+.install-fab-more{display:inline-flex;align-items:center;gap:7px;max-width:0;opacity:0;margin-left:-7px;overflow:hidden;white-space:nowrap;transition:max-width .25s ease,opacity .2s ease,margin-left .25s ease}
+.install-fab:hover .install-fab-more,.install-fab:focus-visible .install-fab-more{max-width:220px;opacity:1;margin-left:0}
 .install-fab-ic{font-size:15px}
 .install-fab b{font-size:13px;font-weight:800;color:#2B3E6B}
 .install-fab-sub{font-size:12px;color:var(--t2)}
@@ -647,7 +647,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   .install-fab{right:12px;bottom:calc(72px + env(safe-area-inset-bottom));gap:5px;padding:7px 12px 7px 10px;border-color:rgba(43,62,107,.07);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 1px 6px rgba(0,0,0,.03);opacity:.7}
   .install-fab-ic{font-size:14px}
   .install-fab b{font-size:12.5px;font-weight:700;color:#3A4A6E}
-  .install-fab-pc,.install-fab-sub,.install-fab-chev{display:none}
+  .install-fab-pc,.install-fab-sub,.install-fab-chev,.install-fab-more{display:none}
   .sb-install-mobile{display:block}
   /* 담당자별 목표: 한 줄 3칸 압축형 */
   #st-mr-cards{padding:8px !important}
@@ -718,7 +718,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   .eval-row-val{font-size:16px!important}
   .eval-row-lbl-big{font-size:12.5px!important}
   .eval-row-val-big{font-size:20px!important}
-  .rate-big,.churn-big{font-size:34px!important}
+  .rate-big,.churn-big{font-size:20px!important}
   /* 현재 활성처 카드의 "B등급 4처 · A등급 31처 · S등급 57처 필요"가 모바일 폭에선 오른쪽이 잘려서 줄바꿈 허용 */
   #st-kpi .primaryKpi .khint span[style*="nowrap"]{white-space:normal!important}
   .rate-bar{height:6px;margin-top:8px}
@@ -727,6 +727,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
   /* 공식 인정 청구금액 카드는 담당자 칩이 많아 170px 폭에선 혼자 300px 넘게 길어지고, 옆 카드들까지 그 높이로
      늘어나 빈 공간이 컸음 - 이 카드만 넓혀서 줄 수를 줄임 */
   .miniGrid>.evalWeighted{flex-basis:68vw;max-width:260px}
+  .miniGrid>.evalScore{flex-basis:60vw;max-width:230px}
   .mg-legend{font-size:8.5px}
   .mg-row{font-size:11.5px;grid-template-columns:30px auto 1fr;gap:4px;padding:1px 3px}
   /* 그래프(차트)도 PC 높이(420px) 그대로면 폰에서 스크롤을 너무 많이 잡아먹어서 "PC 툴 같다"는
@@ -6916,7 +6917,7 @@ function renderStKPI(){
     // "당월이력없음": 일만사&웰체크 TH명 이상인데 회사 공식 활성처 판정엔 못 든 거래처 - 큰 글씨(메인
     // 숫자)로 이 값을 보여주고, 하단엔 "TH명 이상 전체 처수 중 → 당월이력없음 처수"로 몇 처 중 몇 처가
     // 빠졌는지 한눈에 보이게 한다. 클릭하면 정확히 그 거래처들(nosync 필터)만 리스트로.
-    ['redCard','활성이탈',k.noSyncExcluded+'처','일만사&웰체크 '+TH+'명 이상 '+k.thresholdMet+'처 중 → <span style="color:#B01A1A;font-weight:700">활성이탈 '+k.noSyncExcluded+'처</span>','nosync'],
+    ['redCard','당월이력없음',k.noSyncExcluded+'처','일만사&웰체크 '+TH+'명 이상 '+k.thresholdMet+'처 중 → <span style="color:#B01A1A;font-weight:700">당월이력없음 '+k.noSyncExcluded+'처</span>','nosync'],
     ['diffKpi','당월 활성처 증감','+'+k.crossed+'처','전월 마감 대비 '+TH+'명, 40명 달성처'+unreliableNote,'crossed'],
     ['diffKpi','당월 신규 활성환자','+'+k.newPatientsGain+'명','당월 순수 신규 가입 환자수'+unreliableNote,'pdiff'],
     ['newKpi','신규 거래처',k.newly+'처','당월 신규처 확보'+unreliableNote,'newly']
@@ -6983,10 +6984,23 @@ function renderStKPI(){
     // 달라지면서 "실제 청구금액"과 "실제로 인정받는 청구금액"이 갈라짐 - 한 카드에 줄 추가가 아니라
     // 아예 카드를 2개로 분리함(실제 청구카드는 회색으로 격하, 공식 인정 청구카드를 새로 만들어 강조).
     // GAP 계산 자체는 여전히 기존 그대로(실제 청구금액 - 평가실적, 건드리지 않음).
-    evalMinis.push(['evalScore','실제 청구금액'+estBadge,
-      evalRow('청구금액', companyMoney(ec.actualClaim), {})
-      + evalRow('평가실적(환자수×10)', companyMoney(ec.evalScore), {})
-      + evalRow('GAP', (gapPositive?'+':'')+companyMoney(ec.gap), {color:gapColor, big:true, borderTop:true}),
+    // [사용자 확인] '실제 청구금액'이라는 이름이 뜻이 애매하다는 지적 - 이 카드의 GAP은
+    // 총 평가실적(일만사 청구 + 비일만사 인정 청구액) - 총 환자수 기준(일만사+비일만사 환자 × 1만원)이라
+    // 그 두 줄을 그대로 보여줌. 비일만사 정보가 없는 예전 파일이면 비일만사를 0으로 두고 일만사만으로 계산(기존 값과 같음)
+    var nonP=ec.nonIlmansaPatient!=null?Number(ec.nonIlmansaPatient)||0:0;
+    var nonAmt=nonP*10000;
+    var patientBase=(ec.evalScore||0)+nonAmt;
+    var totalEval=(ec.actualClaim||0)+nonAmt;
+    var gap2=totalEval-patientBase;
+    var gap2Color=gap2>=0?'#1048A0':'#B01A1A';
+    // 좁은 화면에서 "비일만\n사"처럼 단어 중간에서 끊기지 않게, "+" 앞뒤 덩어리 단위로만 줄바꿈
+    var subLine=function(parts){ return '<span class="eval-row-sub">'+parts.map(function(t){ return '<span style="white-space:nowrap">'+t+'</span>'; }).join(' + ')+'</span>'; };
+    evalMinis.push(['evalScore','환자수 대비 GAP'+estBadge,
+      evalRow('총 환자수 기준', companyMoney(patientBase), {})
+      + subLine(nonP?['일만사 '+(ec.patientCnt||0).toLocaleString()+'명','비일만사 '+nonP.toLocaleString()+'명 × 1만원']:['일만사 '+(ec.patientCnt||0).toLocaleString()+'명 × 1만원'])
+      + evalRow('총 평가실적', companyMoney(totalEval), {})
+      + subLine(nonP?['일만사 청구 '+companyMoney(ec.actualClaim),'비일만사 '+companyMoney(nonAmt)]:['일만사 청구 '+companyMoney(ec.actualClaim)])
+      + evalRow('GAP', (gap2>=0?'+':'')+companyMoney(gap2), {color:gap2Color, big:true, borderTop:true}),
       '', null]);
     if(ec.claimWeighted!=null){
       // 이번달 담당자 등급 구성(B등급↑ 몇 명 100% 인정 / C등급 몇 명 50% 인정)을 칩으로 보여줘서,
@@ -7541,14 +7555,14 @@ function renderStTrend(){
 function stFilterDefs(){
   var TH=activeThreshold(todayMonthStr());
   return [
-    [['all','전체'],['active','현재 활성처'],['nosync','활성이탈'],['claimchurn','청구이탈']],
+    [['all','전체'],['active','현재 활성처'],['nosync','당월이력없음'],['claimchurn','청구이탈']],
     [['newly','신규 거래처'],['crossed','당월 활성처'],['pdiff','당월 증감']],
     [['cand40','40명 전환후보'],['lt20',TH+'명 미만'],['q3',TH+'명 이상'],['q4','40명 이상'],['q100','100명 이상']]
   ];
 }
 function stTitles(){
   var TH=activeThreshold(todayMonthStr());
-  return {all:'전체 거래처',active:'현재 활성처',nosync:'활성이탈 거래처',claimchurn:'청구이탈 거래처 (전월 청구 → 당월 청구 없음)',newly:'신규 거래처',crossed:'당월 활성처 증감',pdiff:'당월 신규 활성환자',cand40:'40명 전환 후보',lt20:TH+'명 미만 거래처',q3:TH+'명 이상 실제 활성처',q4:'40명 이상 실제 활성처',q100:'100명 이상 실제 활성처'};
+  return {all:'전체 거래처',active:'현재 활성처',nosync:'당월이력없음 거래처',claimchurn:'청구이탈 거래처 (전월 청구 → 당월 청구 없음)',newly:'신규 거래처',crossed:'당월 활성처 증감',pdiff:'당월 신규 활성환자',cand40:'40명 전환 후보',lt20:TH+'명 미만 거래처',q3:TH+'명 이상 실제 활성처',q4:'40명 이상 실제 활성처',q100:'100명 이상 실제 활성처'};
 }
 var stMR='all'; // 거래처 리스트(담당자별) 탭의 담당자 필터
 function setStFilter(f){ stFilter=f; renderStFilters(); renderStTable(); var t=document.getElementById('st-table'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -9800,7 +9814,7 @@ function closeClinicChart(){
 
 <!-- 휴대폰 앱 설치 - 우측 하단 고정 버튼(사이드바 메뉴에서 옮김, 사용자 요청 12/9). 이미 홈 화면 앱으로 연 경우엔 숨김 -->
 <button class="install-fab" id="install-fab" onclick="openInstallGuide()">
-  <span class="install-fab-ic">📱</span><b><span class="install-fab-pc">휴대폰 </span>앱 설치</b><span class="install-fab-sub">홈 화면에서 바로 열기</span><span class="install-fab-chev">›</span>
+  <span class="install-fab-ic">📱</span><b><span class="install-fab-pc">휴대폰 </span>앱 설치</b><span class="install-fab-more"><span class="install-fab-sub">홈 화면에서 바로 열기</span><span class="install-fab-chev">›</span></span>
 </button>
 <!-- 모바일 홈 화면 설치 안내 -->
 <div class="ov" id="install-guide-ov">
