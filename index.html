@@ -328,6 +328,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .chartBox{height:500px}
 .claimLegend{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px;color:#8a8078;font-weight:700;font-size:10px}
 .claimLegend span{background:#fff;border:1px solid #e9ddd2;border-radius:999px;padding:3px 8px}
+/* 청구현황 기준 안내(기준월·계산식·전사 환자당) - 3줄로 나눠 한눈에 */
+#claim-basis-note .claim-basis-main{font-size:13px}
+#claim-basis-note .claim-basis-formula{font-size:12px;color:#6f665d;margin-top:2px}
+#claim-basis-note .claim-basis-co{font-size:12.5px;color:#2d2926;margin-top:3px}
 /* 청구현황지표 지표 선택 버튼(환자당/처당/누적) - 눌러야 하는 버튼이라는 게 확실히 보이도록 일반 필터 pill보다 크고 진하게 */
 #claim-metric-toggle{margin-bottom:10px}
 #claim-metric-toggle button{height:44px;font-size:14.5px;font-weight:900;padding:8px 20px;border-width:1.5px;box-shadow:0 2px 6px rgba(80,50,20,.06)}
@@ -7797,9 +7801,9 @@ function sortClaimTableBy(col){
   renderClaimTable();
 }
 function metricInfo(m){
-  if(m==='total') return {key:'cumClaim', field:'cumClaim', label:'누적청구총액'};
+  if(m==='total') return {key:'cumClaim', field:'cumClaim', label:'청구총액'};
   if(m==='perClinic') return {key:'claimPerClinic', field:'claimPerClinic', label:'처당청구액'};
-  if(m==='gap') return {key:'gap', field:'gap', label:'청구-평가 GAP'};
+  if(m==='gap') return {key:'gap', field:'gap', label:'환자수 대비 GAP'};
   return {key:'claimPerPatient', field:'claimPerPatient', label:'환자당청구액'};
 }
 function money(v){ return (v||0).toLocaleString('ko-KR')+'원'; }
@@ -7928,17 +7932,24 @@ function renderClaimView(){
 // (RAW 진행중(추정)을 섞으면 사무소마다 서로 다른 달을 비교하게 되는 위험 때문), 지금 보고 있는 게
 // 몇 월 마감 기준인지 화면에 명시 - 사무소마다 마감 시점이 다를 수 있어(예: 이번 달 막 마감된 곳과
 // 아직 지난달 마감인 곳이 섞일 수 있음) 가장 오래된 마감월을 "최소 기준"으로 보여준다.
+// 청구현황 비교는 "전월 실적"으로 전 사무소를 같은 달끼리 비교한다(latestOfficeRows 주석 참고).
+// 위쪽 안내문에 기준월·계산식·전사 환자당 청구액(1만원 기준 대비)을 같이 보여줘서 숫자의 의미가 바로 읽히게 함.
 function renderClaimBasisNote(){
   var el=document.getElementById('claim-basis-note');
   if(!el) return;
   var rows=latestOfficeRows(true);
-  if(!rows.length){ el.textContent='사무소 청구전환율 기준으로 정렬하고, 누적 환자당 청구 지표를 함께 비교'; return; }
-  var minMonth=rows.reduce(function(m,r){ return (!m||r.month<m)?r.month:m; }, null);
-  var maxMonth=rows.reduce(function(m,r){ return (!m||r.month>m)?r.month:m; }, null);
-  var basisTxt=minMonth===maxMonth
-    ? (parseInt(minMonth.slice(5,7),10)+'월 마감 기준')
-    : (parseInt(minMonth.slice(5,7),10)+'~'+parseInt(maxMonth.slice(5,7),10)+'월 마감 기준 - 사무소마다 최신 마감월이 달라요');
-  el.innerHTML='사무소 청구전환율 기준으로 정렬하고, 누적 환자당 청구 지표를 함께 비교 · <b style="color:#2F78B7">📌 '+basisTxt+'</b> <span style="color:#8e857c">(RAW 진행중(추정)은 제외 - 거래처현황판의 "당월청구(추정)"에서 별도 확인)</span>';
+  if(!rows.length){ el.textContent='사무소 청구전환율 기준으로 정렬하고, 환자당 청구 지표를 함께 비교'; return; }
+  var bm=claimBoardMonth();
+  var mNum=parseInt(bm.slice(5,7),10);
+  var totEval=0, totPat=0;
+  rows.forEach(function(r){ if(!r.stale){ totEval+=r.cumClaim; totPat+=r.patientSum; } });
+  var coPer=totPat?Math.round(totEval/totPat):0;
+  var coGap=coPer-10000;
+  var stale=rows.filter(function(r){ return r.stale; });
+  el.innerHTML='<div class="claim-basis-main"><b style="color:#2F78B7">📌 '+mNum+'월 실적 기준</b> <span style="color:#6f665d">· '+rows.length+'개 사무소 모두 같은 달로 비교 (나침반 월말 집계)</span></div>'
+    +'<div class="claim-basis-formula">청구액 = 일만사 청구 + 비일만사 환자 × 1만원 <span style="color:#8e857c">(10월~ 평가 기준)</span> · 환자수 = 일만사 + 비일만사</div>'
+    +'<div class="claim-basis-co">전사 환자당 청구액 <b>'+money(coPer)+'</b> <span style="color:'+(coGap<0?'#C62828':'#3E7356')+';font-weight:700">(기준 1만원 대비 '+(coGap>=0?'+':'−')+Math.abs(coGap).toLocaleString('ko-KR')+'원)</span></div>'
+    +(stale.length?'<div style="color:#B26A00;font-size:11.5px;margin-top:2px">⚠️ '+stale.map(function(r){ return r.office; }).join('·')+'은 '+mNum+'월 자료가 없어 이전 달 기준</div>':'');
 }
 function setClaimMetric(m){
   claimMetric=m;
@@ -7949,7 +7960,7 @@ function setClaimMetric(m){
 function renderClaimMetricToggle(){
   var el=document.getElementById('claim-metric-toggle');
   if(!el) return;
-  var opts=[['perPatient','환자당 청구액'],['perClinic','처당 청구액'],['total','누적 청구총액'],['gap','청구-평가 GAP']];
+  var opts=[['perPatient','환자당 청구액'],['perClinic','처당 청구액'],['total','청구총액'],['gap','환자수 대비 GAP']];
   el.innerHTML=opts.map(function(o){ return '<button class="'+(claimMetric===o[0]?'active':'')+'" onclick="setClaimMetric(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('');
   var lg=document.getElementById('claim-legend');
   if(lg) lg.innerHTML='<span><i class="dot" style="background:#8CC6A3"></i>'+metricInfo(claimMetric).label+' 상위30%</span><span><i class="dot" style="background:#D8C16D"></i>중위40%</span><span><i class="dot" style="background:#D99A9A"></i>하위30%</span>';
@@ -7965,40 +7976,44 @@ function assignBuckets(rows, key){
   sorted.forEach(function(o,i){ out[o.office]=i<topCut?'상위30%':i<midCut?'중위40%':'하위30%'; });
   return out;
 }
-// onlyOfficial=true면 "평가-청구(사무소)" 시트가 반영된(=마감 확정된) 가장 최근 월만 사용.
-// office_claims는 RAW(당월 진행중) 업로드도 같은 테이블에 최신 월로 쌓이기 때문에, 그냥 최신월만 쓰면
-// 아직 안 마감된 이번달 잠정치를 마감 수치처럼 보여줄 수 있음(폴라리스처럼 마감 파일 자체가 없던 사무소는
-// 어쩔 수 없이 최신월 그대로 사용).
+// 청구현황 비교 기준월 = 전월('YYYY-MM-01').
+// 예전엔 "평가-청구(사무소) 시트가 반영된 공식 마감 최신월(eval_clinic_cnt 있는 행)"을 썼는데, 그 마감 파일이
+// 7월 이후 안 올라와서 대부분 사무소가 7월 누적치로 멈춰 있었고, 마감 파일이 없던 사무소(폴라리스)는 당월
+// 진행중이 섞여 "서로 다른 달끼리 비교"가 되고 있었음(사용자 확인: 너무 오래된 자료).
+// 지금은 나침반 동기화가 매일 사무소별 월 실적(일만사 청구·일만사/비일만사 환자·활성처)을 office_claims에
+// 쌓으므로, 전 사무소를 "전월 실적(나침반 월말 집계)" 한 달로 맞춰 비교한다. 당월은 월중이라 청구가 아직
+// 덜 쌓여(12/14 기준 전사 환자당 약 4천원) 1만원 기준과 비교하면 왜곡되므로 일부러 쓰지 않음.
+function claimBoardMonth(){ return prevMonthStr()+'-01'; }
+// 10월~ 평가 기준(사용자 확인): 청구액 = 일만사 청구 + 비일만사 환자×1만원(인정분), 환자수 = 일만사+비일만사.
+// 환자당 청구액이 1만원 이상이면 "환자수 대비 GAP"(전략판 카드와 같은 정의)이 플러스.
+// (인자 onlyOfficial은 예전 호출부 호환용으로만 남겨둠 - 항상 전월 기준)
 function latestOfficeRows(onlyOfficial){
+  var bm=claimBoardMonth();
   var byOffice={};
   OFFICE_CLAIMS.forEach(function(r){
-    if(onlyOfficial && !r.eval_clinic_cnt) return;
-    if(!byOffice[r.office]||r.month>byOffice[r.office].month) byOffice[r.office]=r;
+    var m=String(r.month).slice(0,10);
+    if(m>bm) return; // 당월(진행중) 제외
+    if(!byOffice[r.office]||m>String(byOffice[r.office].month).slice(0,10)) byOffice[r.office]=r;
   });
-  if(onlyOfficial){
-    // 한 번도 마감(공식 평가-청구) 데이터가 없던 사무소는 그냥 최신월로 대체
-    OFFICE_CLAIMS.forEach(function(r){
-      if(!byOffice[r.office] && (!byOffice[r.office+'__latest']||r.month>byOffice[r.office+'__latest'].month)) byOffice[r.office+'__latest']=r;
-    });
-    Object.keys(byOffice).forEach(function(k){
-      if(k.indexOf('__latest')>=0){ var off=k.replace('__latest',''); if(!byOffice[off]) byOffice[off]=byOffice[k]; delete byOffice[k]; }
-    });
-  }
   var base=Object.keys(byOffice).map(function(k){
     var r=byOffice[k];
-    var achievement=r.target?Math.round((r.active_count/r.target)*100):0;
-    var claimPerPatient=r.cum_patient?Math.round(r.cum_claim/r.cum_patient):0;
-    var claimPerClinic=r.active_count?Math.round(r.cum_claim/r.active_count):0;
-    // 청구-평가 GAP: "평가-청구(사무소)" 시트 공식 수치가 있으면 그걸 쓰고, 없으면
-    // 누적 활성환자수×10,000원(평가실적) 대비 총청구금액(실제 청구금액)으로 근사
-    var gap=r.eval_clinic_cnt ? (r.claim_ilmansa_amt||0)-(r.eval_score||0) : (r.claim||0)-(r.cum_patient||0)*10000;
-    // office_claims의 유형별 건수는 당월 값이라(위 cumTypeSeries 설명과 동일), 사무소 비교에서도
-    // 이 사무소가 선택된 월까지 매달 값을 다 더한 누적으로 계산해서 씀
-    var trueCum=cumTypeAt(r.office, r.month);
-    return {office:r.office, business:r.business||'', month:r.month, target:r.target||0, activeCount:r.active_count||0,
-      achievement:achievement, patientSum:r.cum_patient||0, claimPerPatient:claimPerPatient, claimPerClinic:claimPerClinic, cumClaim:r.cum_claim||0, gap:gap,
-      careCnt:trueCum.care, eduCnt:trueCum.edu, mgmtCnt:trueCum.mgmt, checkCnt:trueCum.check,
-      careAmt:r.care_amt||0, eduAmt:r.edu_amt||0, mgmtAmt:r.mgmt_amt||0, checkAmt:r.check_amt||0,
+    var month=String(r.month).slice(0,10);
+    var ilPatient=Number(r.cum_patient)||0;
+    var nonIlPatient=Number(r.est_nonilmansa_patient)||0;
+    var patients=ilPatient+nonIlPatient;
+    var ilClaim=Number(r.claim)||0;
+    var evalAmt=ilClaim+nonIlPatient*10000;
+    var target=h2OfficeTarget(r.office, month)||Number(r.target)||0;
+    var act=Number(r.active_count)||0;
+    var achievement=target?Math.round((act/target)*100):0;
+    var claimPerPatient=patients?Math.round(evalAmt/patients):0;
+    var claimPerClinic=act?Math.round(evalAmt/act):0;
+    var gap=evalAmt-patients*10000;
+    return {office:r.office, business:r.business||'', month:month, stale:month!==bm, target:target, activeCount:act,
+      achievement:achievement, patientSum:patients, ilPatient:ilPatient, nonIlPatient:nonIlPatient, ilClaim:ilClaim,
+      claimPerPatient:claimPerPatient, claimPerClinic:claimPerClinic, cumClaim:evalAmt, gap:gap,
+      careCnt:Number(r.care_cnt)||0, eduCnt:Number(r.edu_cnt)||0, mgmtCnt:Number(r.mgmt_cnt)||0, checkCnt:Number(r.check_cnt)||0,
+      careAmt:Number(r.care_amt)||0, eduAmt:Number(r.edu_amt)||0, mgmtAmt:Number(r.mgmt_amt)||0, checkAmt:Number(r.check_amt)||0,
       evalClinicCnt:r.eval_clinic_cnt||0, claimClinicCnt:r.claim_clinic_cnt||0};
   });
   var companyBuckets=assignBuckets(base,'achievement');
@@ -8015,8 +8030,8 @@ function latestOfficeRows(onlyOfficial){
       : (cb==='상위30%'&&eb==='하위30%') ? '회사기준 상위 / 환자당청구 개선 필요'
       : (cb==='하위30%'&&eb==='상위30%') ? '회사기준 하위 / 환자당청구 양호'
       : '비교 필요';
-    if(tb==='상위30%'&&eb==='하위30%') insight='누적청구총액은 상위권 / 환자당청구 개선 필요 (처당 관리환자 수는 많은데 환자당 전환이 낮음)';
-    else if(tb==='하위30%'&&eb==='상위30%') insight='누적청구총액은 하위권 / 환자당청구는 양호 (관리처·환자 수 자체를 늘리면 성장 여지 큼)';
+    if(tb==='상위30%'&&eb==='하위30%') insight='청구총액은 상위권 / 환자당청구 개선 필요 (처당 관리환자 수는 많은데 환자당 전환이 낮음)';
+    else if(tb==='하위30%'&&eb==='상위30%') insight='청구총액은 하위권 / 환자당청구는 양호 (관리처·환자 수 자체를 늘리면 성장 여지 큼)';
     return Object.assign({}, o, {companyBucket:cb, effBucket:eb, totalBucket:tb,
       metricBucket:{perPatient:metricBuckets.perPatient[o.office], perClinic:metricBuckets.perClinic[o.office], total:metricBuckets.total[o.office], gap:metricBuckets.gap[o.office]},
       bucketInsight:insight});
@@ -8038,7 +8053,7 @@ function renderClaimScatter(){
   var ctx=document.getElementById('claimScatter');
   if(!ctx||!window.Chart) return;
   if(claimChart){ claimChart.destroy(); claimChart=null; }
-  // 전사 사무소 비교(산점도)는 반드시 "공식 마감" 데이터끼리만 비교해야 한다 - RAW 기반 진행중(추정)이
+  // 전사 사무소 비교(산점도)는 반드시 같은 달 데이터끼리만 비교해야 한다(지금은 전월 실적, latestOfficeRows 참고) - 진행중(당월)이
   // 섞이면 어떤 사무소는 이번달(진행중) 실시간치, 다른 사무소는 지난달 확정치를 서로 비교하게 돼서
   // 청구 순위·버킷 판정이 왜곡된다(오늘 발견한 그래프 신규 증가 314명대 뻥튀기 사고와 같은 종류의 위험).
   var rows=latestOfficeRows(true).sort(function(a,b){return b.achievement-a.achievement;});
@@ -8072,6 +8087,21 @@ function renderClaimScatter(){
     });
     c.restore();
   }};
+  // 기준선: 환자당 청구액은 평가 기준 1만원, GAP은 0원 - 점이 선 위/아래인지로 기준 충족 여부가 바로 보이게
+  var refY=claimMetric==='perPatient'?10000:claimMetric==='gap'?0:null;
+  var refPlugin={id:'refLine',beforeDatasetsDraw:function(chart){
+    if(refY==null) return;
+    var y=chart.scales.y; if(!y||refY<y.min||refY>y.max) return;
+    var py=y.getPixelForValue(refY), a=chart.chartArea, c=chart.ctx;
+    c.save(); c.strokeStyle='#C62828'; c.lineWidth=1.5; c.setLineDash([6,4]);
+    c.beginPath(); c.moveTo(a.left,py); c.lineTo(a.right,py); c.stroke();
+    // 라벨은 오른쪽 끝에 흰 바탕으로(왼쪽은 환자수 적은 사무소 점·이름이 몰려 있어 겹쳤음)
+    c.setLineDash([]); c.font='700 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'; c.textBaseline='bottom';
+    var lt=claimMetric==='perPatient'?'평가 기준 1만원':'기준 0원', lw=c.measureText(lt).width, lx=a.right-lw-6;
+    c.fillStyle='rgba(255,255,255,.9)'; c.fillRect(lx-4, py-17, lw+8, 15);
+    c.fillStyle='#C62828'; c.fillText(lt, lx, py-3);
+    c.restore();
+  }};
   claimChart=new Chart(ctx,{
     type:'scatter',
     data:{datasets:[{label:'사무소',data:points,
@@ -8081,18 +8111,18 @@ function renderClaimScatter(){
       pointRadius:6,
       pointHoverRadius:9
     }]},
-    plugins:[labelPlugin],
+    plugins:[refPlugin,labelPlugin],
     options:{responsive:true,maintainAspectRatio:false,
       onClick:function(evt,elements){ if(elements.length) openOfficeCompareModal(points[elements[0].index].office); },
       onHover:function(evt,elements){ evt.native.target.style.cursor=elements.length?'pointer':'default'; },
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw.office+' · 청구전환율 '+c.raw.rate+'% · 활성환자 '+c.raw.x.toLocaleString()+'명 · '+mi.label+' '+c.raw.y.toLocaleString()+'원 · '+c.raw.bucket;}}}},
-      scales:{x:{title:{display:true,text:'활성환자수'}},y:{title:{display:true,text:mi.label},ticks:{callback:function(v){return v.toLocaleString();}}}}
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw.office+' · 청구전환율 '+c.raw.rate+'% · 환자 '+c.raw.x.toLocaleString()+'명 · '+mi.label+' '+c.raw.y.toLocaleString()+'원 · '+c.raw.bucket;}}}},
+      scales:{x:{title:{display:true,text:'환자수 (일만사+비일만사)'}},y:{title:{display:true,text:mi.label},ticks:{callback:function(v){return v.toLocaleString();}}}}
     }
   });
 }
 function renderClaimTable(){
   var col=CLAIM_TABLE_SORT.col, dir=CLAIM_TABLE_SORT.dir;
-  // 이 표도 전사 순위/버킷 비교표라 산점도와 동일하게 공식 마감 데이터만 사용(위 renderClaimScatter 주석 참고)
+  // 이 표도 전사 순위/버킷 비교표라 산점도와 동일하게 전월 실적만 사용(위 renderClaimScatter 주석 참고)
   var sorted=latestOfficeRows(true).sort(function(a,b){
     var av=a[col], bv=b[col];
     if(typeof av==='string') return dir==='asc'?av.localeCompare(bv):bv.localeCompare(av);
@@ -8105,18 +8135,20 @@ function renderClaimTable(){
   // 전혀 알 수 없었음 - 웰체크현황판(thArrow/sortIconIdle)과 같은 방식(꽉 찬 삼각형 스택)으로 통일
   function arrow(c){ return col===c?(' <span style="color:var(--dw);font-weight:700;font-size:14px">'+(dir==='asc'?'▲':'▼')+'</span>'):(' '+sortIconIdle()); }
   function sth(c,label,extraCls){ return '<th class="companyCols'+(extraCls?(' '+extraCls):'')+'" style="cursor:pointer" onclick="sortClaimTableBy(\''+c+'\')">'+label+arrow(c)+'</th>'; }
-  el.innerHTML='<div class="claimTableWrap"><table><thead><tr class="sectionHead"><th colspan="7" class="companyCols">회사 평가 기준</th><th colspan="4" class="metricCols metricSep">누적 분석 지표</th><th class="companySep">비교 결과</th></tr>'
-    +'<tr><th class="companyCols">순위</th>'+sth('business','사업부')+sth('office','사무소')+sth('target','목표')+sth('achievement','청구전환율')+'<th class="companyCols">청구현황 기준</th>'+sth('patientSum','활성환자')
-    +'<th class="metricCols metricSep" style="cursor:pointer" onclick="sortClaimTableBy(\'cumClaim\')">누적청구금액'+arrow('cumClaim')+'</th>'
+  var bmNum=parseInt(claimBoardMonth().slice(5,7),10);
+  el.innerHTML='<div class="claimTableWrap"><table><thead><tr class="sectionHead"><th colspan="7" class="companyCols">회사 평가 기준</th><th colspan="4" class="metricCols metricSep">'+bmNum+'월 실적 지표</th><th class="companySep">비교 결과</th></tr>'
+    +'<tr><th class="companyCols">순위</th>'+sth('business','사업부')+sth('office','사무소')+sth('target','목표')+sth('achievement','청구전환율')+'<th class="companyCols">청구현황 기준</th>'+sth('patientSum','환자수')
+    +'<th class="metricCols metricSep" style="cursor:pointer" onclick="sortClaimTableBy(\'cumClaim\')">청구총액'+arrow('cumClaim')+'</th>'
     +'<th class="metricCols" style="cursor:pointer" onclick="sortClaimTableBy(\'claimPerPatient\')">환자당청구'+arrow('claimPerPatient')+'</th>'
     +'<th class="metricCols" style="cursor:pointer" onclick="sortClaimTableBy(\'claimPerClinic\')">처당청구'+arrow('claimPerClinic')+'</th>'
     +'<th class="metricCols">'+mi.label+' 구간</th><th class="companySep">해석</th></tr></thead><tbody>'
     +sorted.map(function(o,i){
       var key=bucketKey(o);
-      // eval_clinic_cnt가 없다는 건 그 달 공식 베이스라인이 아직 안 올라와서 RAW로 채운 "진행중(추정)"
-      // 행이라는 뜻 - 확정치와 헷갈리지 않게 사무소명 옆에 배지로 표시
-      var provisionalBadge=o.evalClinicCnt?'':' <span style="font-size:9px;font-weight:700;color:#B26A00;background:#FFF1DB;border-radius:999px;padding:1px 6px;vertical-align:middle" title="'+o.month.slice(0,7)+' 공식 베이스라인이 아직 없어 RAW 파일 누적치로 추정한 값입니다">진행중(추정)</span>';
-      return '<tr class="'+bucketClassByKey(key)+'" onclick="openOfficeCompareModal(\''+o.office+'\')"><td class="companyCols">'+(i+1)+'</td><td class="companyCols">'+(o.business||'-')+'</td><td class="companyCols"><b>'+o.office+'</b>'+provisionalBadge+'</td><td class="companyCols">'+(o.target||'-')+'</td><td class="companyCols"><b>'+o.achievement+'%</b></td><td class="companyCols">'+bucketPillByBucket(o.companyBucket)+'</td><td class="companyCols">'+o.patientSum.toLocaleString()+'</td><td class="metricCols metricSep">'+money(o.cumClaim)+'</td><td class="metricCols">'+money(o.claimPerPatient)+'</td><td class="metricCols">'+money(o.claimPerClinic)+'</td><td class="metricCols">'+bucketPillByBucket(o.metricBucket[claimMetric])+'</td><td class="companySep">'+claimInsight(o)+'</td></tr>';
+      // 전월 자료가 없어 이전 달로 대신한 사무소는 다른 달 숫자라는 걸 사무소명 옆 배지로 표시
+      var staleBadge=o.stale?' <span style="font-size:9px;font-weight:700;color:#B26A00;background:#FFF1DB;border-radius:999px;padding:1px 6px;vertical-align:middle" title="'+bmNum+'월 자료가 없어 이전 달 값입니다">'+parseInt(o.month.slice(5,7),10)+'월 기준</span>':'';
+      // 환자당 청구액이 평가 기준(1만원)에 못 미치면 빨간 글씨
+      var ppStyle=o.claimPerPatient&&o.claimPerPatient<10000?' style="color:#C62828;font-weight:700"':' style="font-weight:700"';
+      return '<tr class="'+bucketClassByKey(key)+'" onclick="openOfficeCompareModal(\''+o.office+'\')"><td class="companyCols">'+(i+1)+'</td><td class="companyCols">'+(o.business||'-')+'</td><td class="companyCols"><b>'+o.office+'</b>'+staleBadge+'</td><td class="companyCols">'+(o.target||'-')+'</td><td class="companyCols"><b>'+o.achievement+'%</b></td><td class="companyCols">'+bucketPillByBucket(o.companyBucket)+'</td><td class="companyCols">'+o.patientSum.toLocaleString()+'</td><td class="metricCols metricSep">'+money(o.cumClaim)+'</td><td class="metricCols"'+ppStyle+'>'+money(o.claimPerPatient)+'</td><td class="metricCols">'+money(o.claimPerClinic)+'</td><td class="metricCols">'+bucketPillByBucket(o.metricBucket[claimMetric])+'</td><td class="companySep">'+claimInsight(o)+'</td></tr>';
     }).join('')+'</tbody></table></div>';
 }
 // 사무소 하나를 클릭했을 때 전사 평균 대비 환자당/처당 청구액을 비교해서 보여줌
@@ -8133,23 +8165,31 @@ function openOfficeCompareModal(office){
   var diffPatient=avgPerPatient?Math.round((o.claimPerPatient-avgPerPatient)/avgPerPatient*100):0;
   var diffClinic=avgPerClinic?Math.round((o.claimPerClinic-avgPerClinic)/avgPerClinic*100):0;
   var diffCum=avgCum?Math.round((o.cumClaim-avgCum)/avgCum*100):0;
-  var ocmProvisional=o.evalClinicCnt?'':' <span style="font-size:10px;font-weight:700;color:#B26A00;background:#FFF1DB;border-radius:999px;padding:2px 7px;vertical-align:middle" title="'+o.month.slice(0,7)+' 공식 베이스라인이 아직 없어 RAW 파일 누적치로 추정한 값입니다">진행중(추정)</span>';
-  document.getElementById('ocm-name').innerHTML=escapeHtml(office)+ocmProvisional;
-  document.getElementById('ocm-badge').textContent=(o.business||'-')+' · 청구전환율 '+o.achievement+'%(전사평균 '+avgAchievement+'%) · 활성처 '+o.activeCount+'처 · 활성환자 '+o.patientSum.toLocaleString()+'명';
+  var oMonNum=parseInt(o.month.slice(5,7),10);
+  var ocmMonthBadge=' <span style="font-size:10px;font-weight:700;color:'+(o.stale?'#B26A00':'#2F78B7')+';background:'+(o.stale?'#FFF1DB':'#F3FAFF')+';border-radius:999px;padding:2px 7px;vertical-align:middle">'+oMonNum+'월 실적</span>';
+  document.getElementById('ocm-name').innerHTML=escapeHtml(office)+ocmMonthBadge;
+  document.getElementById('ocm-badge').textContent=(o.business||'-')+' · 청구전환율 '+o.achievement+'%(전사평균 '+avgAchievement+'%) · 활성처 '+o.activeCount+'처 · 환자 '+o.patientSum.toLocaleString()+'명';
   var rows2=[
-    ['누적청구금액', o.cumClaim, avgCum, diffCum],
+    ['청구총액', o.cumClaim, avgCum, diffCum],
     ['환자당 청구액', o.claimPerPatient, avgPerPatient, diffPatient],
     ['처당 청구액', o.claimPerClinic, avgPerClinic, diffClinic]
   ];
-  document.getElementById('ocm-metrics').innerHTML=rows2.map(function(r){
+  // 계산 근거 한 줄 - 청구총액이 어떻게 나온 숫자인지(일만사 청구 + 비일만사 인정분) 바로 확인되게
+  var calcHtml='<div style="margin-bottom:14px;padding:9px 11px;background:var(--bg2);border-radius:8px;font-size:11.5px;color:var(--t2);line-height:1.6">'
+    +'<b style="color:var(--t1)">'+oMonNum+'월 계산 근거</b><br>'
+    +'청구총액 = 일만사 청구 '+money(o.ilClaim)+' + 비일만사 '+o.nonIlPatient.toLocaleString()+'명 × 1만원<br>'
+    +'환자수 = 일만사 '+o.ilPatient.toLocaleString()+'명 + 비일만사 '+o.nonIlPatient.toLocaleString()+'명<br>'
+    +'환자당 <b style="color:'+(o.claimPerPatient<10000?'#C62828':'#3E7356')+'">'+money(o.claimPerPatient)+'</b> · 환자수 대비 GAP <b style="color:'+(o.gap<0?'#C62828':'#3E7356')+'">'+(o.gap>=0?'+':'')+money(o.gap)+'</b> <span style="color:var(--t3)">(기준 1만원)</span></div>';
+  document.getElementById('ocm-metrics').innerHTML=calcHtml+rows2.map(function(r){
     var up=r[3]>=0;
     return '<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:4px"><b style="color:var(--t1)">'+r[0]+'</b><span>'+money(r[1])+' <span style="color:var(--t3)">(전사평균 '+money(r[2])+')</span></span></div>'
       +'<div style="height:8px;background:var(--bg3);border-radius:4px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,Math.round(r[1]/Math.max(r[1],r[2],1)*100))+'%;background:'+(up?'#3E7356':'#B01A1A')+'"></div></div>'
       +'<div style="font-size:11px;font-weight:700;color:'+(up?'#3E7356':'#B01A1A')+';margin-top:3px">전사평균 대비 '+(up?'+':'')+r[3]+'%</div></div>';
   }).join('');
   var insightParts=[];
-  if(diffCum>=10&&diffPatient<-10) insightParts.push('누적청구금액은 전사 평균보다 높지만(+'+diffCum+'%), 환자당 청구는 평균 이하('+diffPatient+'%)입니다 — 관리 중인 처·환자 수 자체가 많아 총액은 크지만, 환자 1인당 청구 전환은 낮다는 뜻이에요. 케어플랜/교육상담/환자관리/점검평가 중 비어있는 청구유형이 없는지 점검해볼 만해요.');
-  if(diffPatient>=10&&diffClinic<0) insightParts.push('환자당 청구는 전사 평균보다 높지만(+'+diffPatient+'%), 처당 청구는 평균 이하('+diffClinic+'%)입니다 — 활성처 자체가 적거나 특정 거래처에 청구가 몰려 있을 가능성이 있어요.');
+  if(diffCum>=10&&diffPatient<-10) insightParts.push('청구총액은 전사 평균보다 높지만(+'+diffCum+'%), 환자당 청구는 평균 이하('+diffPatient+'%)입니다 — 관리 중인 처·환자 수 자체가 많아 총액은 크지만, 환자 1인당 청구 전환은 낮다는 뜻이에요. 케어플랜/교육상담/환자관리/점검평가 중 비어있는 청구유형이 없는지 점검해볼 만해요.');
+  if(diffPatient>=10&&diffClinic>=10) insightParts.push('환자당 청구(+'+diffPatient+'%)·처당 청구(+'+diffClinic+'%) 모두 전사 평균보다 높아요.');
+  else if(diffPatient>=10&&diffClinic<0) insightParts.push('환자당 청구는 전사 평균보다 높지만(+'+diffPatient+'%), 처당 청구는 평균 이하('+diffClinic+'%)입니다 — 활성처 자체가 적거나 특정 거래처에 청구가 몰려 있을 가능성이 있어요.');
   else if(diffClinic>=10&&diffPatient<0) insightParts.push('처당 청구는 전사 평균보다 높지만(+'+diffClinic+'%), 환자당 청구는 평균 이하('+diffPatient+'%)입니다 — 처당 관리 환자 수는 많은데 환자 1인당 청구 전환이 낮다는 뜻이라, 청구 누락 여부를 확인해볼 만해요.');
   else if(diffPatient<-10&&diffClinic<-10) insightParts.push('환자당·처당 청구 모두 전사 평균을 밑돕니다 — 청구 유형별(케어플랜/교육상담/환자관리/점검평가) 건수를 확인해 어떤 항목이 비어있는지 점검이 필요해 보여요.');
   else if(!insightParts.length) insightParts.push('환자당·처당 청구가 전사 평균과 비슷한 수준입니다.');
@@ -8162,7 +8202,7 @@ function openOfficeCompareModal(office){
     ? [['케어플랜',o.careCnt,o.careAmt,'#8CC6A3'],['교육상담',o.eduCnt,o.eduAmt,'#D8C16D'],['환자관리',o.mgmtCnt,o.mgmtAmt,'#7CA8D9'],['점검평가',o.checkCnt,o.checkAmt,'#D99A9A']]
     : [['케어플랜',o.careCnt,null,'#8CC6A3'],['교육상담',o.eduCnt,null,'#D8C16D'],['환자관리',o.mgmtCnt,null,'#7CA8D9'],['점검평가',o.checkCnt,null,'#D99A9A']];
   var total=o.careCnt+o.eduCnt+o.mgmtCnt+o.checkCnt;
-  bd.innerHTML='<div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--bd)"><div style="font-size:12px;font-weight:700;color:var(--t1);margin-bottom:8px">청구 유형별 건수'+(hasAmt?'·금액':'')+'</div>'
+  bd.innerHTML='<div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--bd)"><div style="font-size:12px;font-weight:700;color:var(--t1);margin-bottom:8px">'+parseInt(o.month.slice(5,7),10)+'월 청구 유형별 건수'+(hasAmt?'·금액':'')+'</div>'
     +items.map(function(it){
       var pct=total?Math.round(it[1]/total*100):0;
       var warn=total>0&&it[1]===0;
@@ -8171,7 +8211,7 @@ function openOfficeCompareModal(office){
     +(total===0?'<div style="font-size:11px;color:var(--t3);margin-top:4px">아직 세부 청구유형 데이터가 반영되지 않았어요(RAW/월마감 파일 업로드 후 표시돼요).</div>':'');
   var zero=items.filter(function(it){return it[1]===0;});
   if(total>0&&zero.length) bd.innerHTML+='<div style="margin-top:6px;padding:8px 10px;background:#FEEEEE;border-radius:8px;font-size:12px;color:#9B4A4A">💡 '+zero.map(function(z){return z[0];}).join('·')+' 청구가 0건이에요 — 여기를 공략하면 청구 전환율을 끌어올릴 수 있어요.</div>';
-  // GAP 원인 분석: 누적청구금액은 높은데 GAP(실제청구-평가실적)이 음수인 경우,
+  // GAP 원인 분석: 환자수 대비 GAP(청구총액 - 환자수×1만원)이 음수인 경우,
   // "어떤 청구유형이 상대적으로 부족해서 그런가"를 전사 평균 유형 비중과 비교해 짚어줌
   if(total>0 && o.gap<0){
     var typeKeys=[['careCnt','케어플랜'],['eduCnt','교육상담'],['mgmtCnt','환자관리'],['checkCnt','점검평가']];
@@ -8184,7 +8224,7 @@ function openOfficeCompareModal(office){
       if(!worst||diff<worst.diff) worst={label:t[1],officeShare:officeShare,coShare:coShare,diff:diff};
     });
     if(worst && worst.diff<-3){
-      bd.innerHTML+='<div style="margin-top:6px;padding:8px 10px;background:#FFF3E9;border-radius:8px;font-size:12px;color:#9B5B2E">📊 GAP이 '+money(o.gap)+'로 마이너스예요. 청구 건수 중 <b>'+worst.label+'</b> 비중이 '+Math.round(worst.officeShare)+'%로 전사 평균('+Math.round(worst.coShare)+'%)보다 낮습니다 — 활성환자 수 대비 '+worst.label+' 청구가 상대적으로 저조해서 GAP이 벌어졌을 가능성이 있어요.</div>';
+      bd.innerHTML+='<div style="margin-top:6px;padding:8px 10px;background:#FFF3E9;border-radius:8px;font-size:12px;color:#9B5B2E">📊 환자수 대비 GAP이 '+money(o.gap)+'로 마이너스예요. 청구 건수 중 <b>'+worst.label+'</b> 비중이 '+Math.round(worst.officeShare)+'%로 전사 평균('+Math.round(worst.coShare)+'%)보다 낮습니다 — 활성환자 수 대비 '+worst.label+' 청구가 상대적으로 저조해서 GAP이 벌어졌을 가능성이 있어요.</div>';
     }
   }
   document.getElementById('ocm-ov').classList.add('ov-open');
