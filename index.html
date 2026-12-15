@@ -1328,7 +1328,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
     <div class="modal-btns">
       <button class="btn btn-del" id="del-btn" style="display:none;margin-right:auto" onclick="deleteEv()">삭제</button>
       <button class="btn btn-cancel" onclick="closeAdd()">취소</button>
-      <button class="btn btn-save" onclick="saveEv()">저장</button>
+      <button class="btn btn-save" id="add-save-btn" onclick="saveEv()">저장</button>
     </div>
   </div>
 </div>
@@ -1411,11 +1411,19 @@ var db=supabase.createClient(SUPA_URL,SUPA_KEY);
     });
     return p;
   }
+  // [12/15] 일정 요청은 열어둠(사용자 요청) - 그 사무소 간호사가 승낙해야 캘린더에 들어가는 "승낙 대기" 새 일정만 통과.
+  // 기존 일정 수정·삭제, 바로 확정되는 일정, 다른 표(메모·거래처 등)는 계속 막힘
+  function isNewRequestRow(r){ return !!(r&&typeof r==='object'&&r.status==='pending'&&r.id==null&&r.office===currentOffice); }
   db.from=function(table){
     var q=_from(table);
     if(typeof isReadOnlyOtherOffice!=='function'||!isReadOnlyOtherOffice()) return q;
+    var _insert=q.insert.bind(q);
     ['insert','update','upsert','delete'].forEach(function(m){
-      q[m]=function(){
+      q[m]=function(rows){
+        if(m==='insert'&&table==='schedules'){
+          var list=Array.isArray(rows)?rows:[rows];
+          if(list.length&&list.every(isNewRequestRow)) return _insert.apply(null, arguments);
+        }
         var now=Date.now();
         if(now-_lastNotice>3000){
           _lastNotice=now;
@@ -1433,10 +1441,10 @@ function showReadOnlyNotice(){
   var d=document.getElementById('ro-notice');
   if(!d){
     d=document.createElement('div'); d.id='ro-notice';
-    d.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:3100;background:#2D2926;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap;transition:opacity .2s';
+    d.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:3100;background:#2D2926;color:#fff;font-size:13px;font-weight:700;line-height:1.5;text-align:center;padding:10px 18px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;transition:opacity .2s';
     document.body.appendChild(d);
   }
-  d.textContent='👀 '+currentOffice+' 사무소는 보기만 가능해요 · 저장되지 않았어요';
+  d.textContent='👀 '+currentOffice+' 사무소는 보기만 가능해요(일정 요청은 가능) · 저장되지 않았어요';
   d.style.opacity='1'; d.style.display='block';
   clearTimeout(d._t); d._t=setTimeout(function(){ d.style.opacity='0'; setTimeout(function(){ d.style.display='none'; },220); }, 2600);
 }
@@ -4523,7 +4531,9 @@ var currentUser = null; // {id,emp_no,name,role,office}
 // [2026-10-31] 간호사도 관리자 모드 없이 모든 사무소를 볼 수 있게 추가(사용자 요청) - 업로드·직원/거래처 관리 같은
 // 관리자 기능은 applyRoleGating에서 isAdmin으로 따로 막혀 있어 그대로 관리자 전용이고, 다른 사무소 캘린더는
 // 그 사무소 간호사의 일정이라 보기만 가능(isNurseViewingOtherOffice)
-var MULTI_OFFICE_ROLES = ['신사업팀장','사업부장','관리자','간호사']; // 전체 사무소 전환 + 전국 사업부 현황 접근 가능 (관리자는 사업부장과 별개의 시스템 관리 역할)
+var MULTI_OFFICE_ROLES = ['신사업팀장','사업부장','관리자','간호사','소장','팀장']; // 전체 사무소 전환 + 전국 사업부 현황 접근 가능 (관리자는 사업부장과 별개의 시스템 관리 역할)
+// [12/15] 소장님·팀장님(다있소 명단, 이메일 앞부분 로그인 포함)은 표시는 소장/팀장 그대로, 권한만 팀장급(사용자 요청 "권한만 팀장") -
+// 신사업팀장과 같이 모든 사무소 열람·수정 가능, 직원 관리·파일 업로드 같은 관리자 기능은 불가
 // 예전엔 소장·간호사도 RAW/MAU 파일을 올릴 수 있었는데, 사람마다 업로드 시점이 달라 기준이 계속
 // 흔들리는 문제가 있어서 모든 파일 업로드(RAW/MAU/베이스라인)를 관리자 전용으로 통일함
 
@@ -4564,7 +4574,9 @@ function isNurseViewingOtherOffice(){
 }
 function blockIfOtherOfficeCalendar(){
   if(!isNurseViewingOtherOffice()&&!isReadOnlyOtherOffice()) return false;
-  alert('다른 사무소 캘린더는 보기만 가능해요.\n일정은 '+currentUser.office+' 캘린더에서 관리해 주세요.');
+  alert('다른 사무소 캘린더는 보기만 가능해요.\n'+(isReadOnlyOtherOffice()
+    ? '새 방문 요청은 날짜를 눌러 보낼 수 있어요(그 사무소 간호사가 승낙하면 캘린더에 들어가요).'
+    : '일정은 '+currentUser.office+' 캘린더에서 관리해 주세요.'));
   return true;
 }
 // [12/15] 로그인 입력값 정리 - 일만사 다있소(normEmp/mailId)와 같은 규칙이라 두 앱에 같은 걸 넣으면 같은 사람으로 들어옴.
@@ -4778,7 +4790,7 @@ function applyRoleGating(){
 }
 
 // ===== 직원(사번) 관리 모달 =====
-var EMP_ROLES=['MR','간호사','소장','신사업팀장','사업부장','관리자'];
+var EMP_ROLES=['MR','간호사','소장','팀장','신사업팀장','사업부장','관리자'];
 var editingEmpId=null;
 function openEmpModal(){ renderEmpList(); hideEmpForm(); document.getElementById('emp-ov').classList.add('ov-open'); }
 function closeEmpModal(){ document.getElementById('emp-ov').classList.remove('ov-open'); }
@@ -5502,7 +5514,7 @@ function renderCalHeadTitle(){
   var el=document.getElementById('cal-head-title');
   if(!el) return;
   var cm=officeCM(currentOffice);
-  el.textContent=currentOffice+'사무소 캘린더'+(cm?('('+cm.name+'CM)'):'')+((isNurseViewingOtherOffice()||isReadOnlyOtherOffice())?' · 👀 보기 전용':'');
+  el.textContent=currentOffice+'사무소 캘린더'+(cm?('('+cm.name+'CM)'):'')+(isReadOnlyOtherOffice()?' · 👀 보기 전용 · 일정 요청 가능':(isNurseViewingOtherOffice()?' · 👀 보기 전용':''));
 }
 // ===== 유틸 =====
 function escapeHtml(s){
@@ -5894,10 +5906,15 @@ function changeYear(d){curYear+=d;renderCalendar();}
 // 일정 추가/수정 모달의 <input type="date"> 값(YYYY-MM-DD)을 만들거나 반대로 읽어들일 때 씀
 function isoDateStr(y,m,d){ return y+'-'+(m<10?'0'+m:m)+'-'+(d<10?'0'+d:d); }
 function openAdd(day, zone){
-  if(blockIfOtherOfficeCalendar()) return;
+  var reqOnly=isReadOnlyOtherOffice(); // MR·소장 등이 다른 사무소를 볼 땐 새 방문 요청만 가능(사용자 요청 12/15)
+  if(!reqOnly&&blockIfOtherOfficeCalendar()) return;
   editingId=null; addDay=day; addZone=zone;
   clearCrossMr();
-  document.getElementById('add-title').textContent=curYear+'년 '+curMonth+'월 '+day+'일 일정 추가';
+  document.getElementById('add-title').textContent=curYear+'년 '+curMonth+'월 '+day+'일 '+(reqOnly?'일정 요청 · '+currentOffice+'사무소':'일정 추가');
+  var modeBtn=document.getElementById('add-mode-toggle-btn');
+  if(modeBtn) modeBtn.style.display=reqOnly?'none':'';
+  var saveBtn=document.getElementById('add-save-btn');
+  if(saveBtn) saveBtn.textContent=reqOnly?'📬 요청 보내기':'저장';
   document.getElementById('inp-date').value=isoDateStr(curYear,curMonth,day);
   document.getElementById('inp-clinic').value='';
   if(MANAGERS.length){ document.getElementById('inp-mr').value=MANAGERS[0].code; loadClinicsByMR(MANAGERS[0].code); updateAddBadge(); }
@@ -5921,6 +5938,10 @@ function openAdd(day, zone){
 function openEditModal(ev){
   editingId=ev.id; addDay=ev.day;
   document.getElementById('add-title').textContent='일정 수정';
+  var modeBtn=document.getElementById('add-mode-toggle-btn');
+  if(modeBtn) modeBtn.style.display=''; // 다른 사무소 일정 요청 창에서 숨겼던 버튼 복원
+  var saveBtn=document.getElementById('add-save-btn');
+  if(saveBtn) saveBtn.textContent='저장';
   document.getElementById('inp-date').value=isoDateStr(ev.year,ev.month,ev.day);
   document.getElementById('inp-clinic').value=ev.label;
   if(ev.mrOffice){
@@ -5957,8 +5978,11 @@ function openEditModal(ev){
   document.getElementById('add-ov').classList.add('ov-open');
 }
 function saveEv(){
-  if(blockIfOtherOfficeCalendar()) return;
+  var reqOnly=isReadOnlyOtherOffice();
+  if(!reqOnly&&blockIfOtherOfficeCalendar()) return;
   var isLeave=ADD_MODE==='leave';
+  // 다른 사무소에선 새 방문 요청만(기존 일정 수정·연차 등 개인 일정은 불가)
+  if(reqOnly&&(editingId||isLeave)){ blockIfOtherOfficeCalendar(); return; }
   var evType=document.getElementById('inp-type').value||'visit';
   var label;
   if(isLeave){
@@ -6010,7 +6034,8 @@ function saveEv(){
     situation: isLeave?null:(document.getElementById('inp-situation').value.trim()||null)
   };
   // 메모 저장
-  if(row.memo && !isLeave){ MEMO_STORE[label]=row.memo; saveMemoToDB(label,row.memo); }
+  // 다른 사무소에 보내는 요청이면 거래처 메모(그 사무소 기존 메모)는 덮어쓰지 않고 요청 일정 안에만 남김
+  if(row.memo && !isLeave && !reqOnly){ MEMO_STORE[label]=row.memo; saveMemoToDB(label,row.memo); }
   if(editingId){
     // 수정: 바로 반영
     db.from('schedules').update(row).eq('id',editingId).then(function(res){
