@@ -4531,9 +4531,9 @@ var currentUser = null; // {id,emp_no,name,role,office}
 // [2026-10-31] 간호사도 관리자 모드 없이 모든 사무소를 볼 수 있게 추가(사용자 요청) - 업로드·직원/거래처 관리 같은
 // 관리자 기능은 applyRoleGating에서 isAdmin으로 따로 막혀 있어 그대로 관리자 전용이고, 다른 사무소 캘린더는
 // 그 사무소 간호사의 일정이라 보기만 가능(isNurseViewingOtherOffice)
-var MULTI_OFFICE_ROLES = ['신사업팀장','사업부장','관리자','간호사','소장','팀장']; // 전체 사무소 전환 + 전국 사업부 현황 접근 가능 (관리자는 사업부장과 별개의 시스템 관리 역할)
-// [12/15] 소장님·팀장님(다있소 명단, 이메일 앞부분 로그인 포함)은 표시는 소장/팀장 그대로, 권한만 팀장급(사용자 요청 "권한만 팀장") -
-// 신사업팀장과 같이 모든 사무소 열람·수정 가능, 직원 관리·파일 업로드 같은 관리자 기능은 불가
+var MULTI_OFFICE_ROLES = ['신사업팀장','사업부장','관리자','간호사']; // 전체 사무소 전환 + 전국 사업부 현황 접근 가능 (관리자는 사업부장과 별개의 시스템 관리 역할)
+// [12/15] 다있소 명단으로 들어온 소장·팀장·CM(신사업전략)은 말 그대로 직책 표시일 뿐 권한은 MR과 같음(사용자 확인) -
+// 전국 사업부 현황은 볼 수 있지만 다른 사무소는 보기 전용(일정 요청만), 관리자 기능 없음. 관리자는 기존 관리자 계정뿐
 // 예전엔 소장·간호사도 RAW/MAU 파일을 올릴 수 있었는데, 사람마다 업로드 시점이 달라 기준이 계속
 // 흔들리는 문제가 있어서 모든 파일 업로드(RAW/MAU/베이스라인)를 관리자 전용으로 통일함
 
@@ -4623,6 +4623,8 @@ function findMRByLogin(v){
 }
 function enterAs(user, office){
   currentUser=user;
+  // 신사업전략1팀/2팀처럼 담당 사무소가 없는 계정은 기본 사무소(경인1)로 열고 보기 전용으로 둘러봄
+  if(NATIONAL_OFFICES.indexOf(office)<0) office='경인1';
   document.getElementById('login-ov').classList.add('login-hide');
   switchView(homeViewForRole());
   setCurrentOffice(office);
@@ -4790,7 +4792,7 @@ function applyRoleGating(){
 }
 
 // ===== 직원(사번) 관리 모달 =====
-var EMP_ROLES=['MR','간호사','소장','팀장','신사업팀장','사업부장','관리자'];
+var EMP_ROLES=['MR','간호사','소장','팀장','CM','신사업팀장','사업부장','관리자'];
 var editingEmpId=null;
 function openEmpModal(){ renderEmpList(); hideEmpForm(); document.getElementById('emp-ov').classList.add('ov-open'); }
 function closeEmpModal(){ document.getElementById('emp-ov').classList.remove('ov-open'); }
