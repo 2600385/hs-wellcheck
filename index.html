@@ -46,6 +46,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .sb-office-select{font-size:17px;font-weight:800;color:var(--dw);letter-spacing:-.4px;border:none;background:transparent;padding:0;font-family:inherit;cursor:pointer;width:100%}
 .sb-office-select:focus{outline:none}
 .sb-office-fixed{cursor:default}
+.sb-ro-badge{display:inline-block;margin-left:6px;vertical-align:3px;font-size:10.5px;font-weight:700;letter-spacing:0;color:var(--t2);background:var(--bg2);border:0.5px solid var(--bd);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .sb-logout{color:var(--t3);text-decoration:underline;cursor:pointer;margin-left:6px}
 .sb-logout:hover{color:var(--t1)}
 /* 로그아웃 - 이름 옆 작은 밑줄 텍스트라 눈에 잘 안 띈다는 지적. 시안(A: 이름 옆 아웃라인 필 /
@@ -618,12 +619,25 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .login-wrap{position:relative;padding-top:92px}
 .login-bear{position:absolute;top:0;left:50%;transform:translateX(-50%);height:190px;z-index:0;pointer-events:none;user-select:none}
 @media (max-height:600px){ .login-wrap{padding-top:0} .login-bear{display:none} }
-.login-box{position:relative;z-index:1;width:320px;padding:38px 28px 26px;background:var(--white);border:0.5px solid var(--bd);border-radius:var(--rl);box-shadow:0 8px 32px rgba(0,0,0,.12)}
-.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
-.login-title{font-size:16px;font-weight:800;color:var(--t1)}
-.login-sub{font-size:11px;color:var(--t3)}
-.login-hint{font-size:11.5px;color:var(--t2);font-weight:700;margin-top:16px;text-align:center;line-height:1.7}
-.login-contact{margin-top:34px;padding-top:16px;border-top:0.5px solid var(--bd);font-size:11px;color:var(--t3);text-align:center}
+/* [12/15] 다있소 로그인처럼: 은은한 배경 + 둥근 큰 카드 + 큰 입력칸/버튼(사용자 요청) */
+.login-ov{background-color:var(--bg);background-image:radial-gradient(circle at 12% 18%,rgba(255,222,190,.75),rgba(255,222,190,0) 38%),radial-gradient(circle at 88% 82%,rgba(255,232,206,.85),rgba(255,232,206,0) 42%),radial-gradient(circle at 82% 14%,rgba(255,240,224,.7),rgba(255,240,224,0) 35%);overflow-y:auto;padding:24px 16px}
+.login-box{position:relative;z-index:1;width:380px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:36px 30px 24px;background:var(--white);border-radius:20px;box-shadow:0 20px 50px rgba(120,72,24,.13)}
+.login-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:30px}
+.login-title{font-size:18px;font-weight:800;color:var(--t1)}
+.login-sub{font-size:11.5px;color:var(--t3)}
+.login-field label{display:block;font-size:14px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.login-field input{width:100%;box-sizing:border-box;height:50px;padding:0 14px;font-size:16px;border:1px solid var(--bd2);border-radius:12px;background:var(--white);color:var(--t1);font-family:inherit;transition:.12s}
+.login-field input::placeholder{color:var(--t3)}
+.login-field input:focus{outline:none;border-color:var(--dw);box-shadow:0 0 0 3px rgba(244,121,32,.15)}
+.login-mailhint{margin:8px 0 0;padding-left:2px;font-size:12px;color:var(--t2);line-height:1.5}
+.login-mailhint b{color:var(--t1);font-weight:800}
+.login-keep{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:30px;font-size:14px;color:var(--t1);cursor:pointer;user-select:none}
+.login-keep input{width:18px;height:18px;margin:0;accent-color:var(--dw);cursor:pointer}
+.login-err{margin-top:10px;color:#e53e3e;font-size:13px;font-weight:700;text-align:center;line-height:1.5}
+.login-go{display:block;width:100%;margin-top:14px;min-height:54px;font-size:18px;font-weight:800;color:#fff;background:var(--dw);border:0;border-radius:12px;cursor:pointer;font-family:inherit;transition:.12s}
+.login-go:hover{background:#d96810}
+.login-go:disabled{opacity:.7;cursor:default}
+.login-contact{margin-top:24px;padding-top:16px;border-top:0.5px solid var(--bd);font-size:11.5px;color:var(--t3);text-align:center}
 .btn-del{background:var(--white);color:#B01A1A;border-color:#F7C1C1}.btn-del:hover{background:#FEEEEE}
 /* 상세 모달 */
 .dm-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;margin-top:4px}
@@ -811,18 +825,17 @@ td.drillable:hover .drill-ic{color:var(--dw)}
         <div class="login-sub">Daewoong</div>
       </div>
     </div>
-    <div class="fld">
-      <label>사번 또는 사무소명</label>
-      <input type="text" id="login-empno" placeholder="사번 또는 사무소명(예: 경인1)" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    <!-- [12/15] 일만사 다있소 로그인과 같은 구성(사용자 요청): 사번·사무소명·이메일 앞부분 한 칸 + 자동로그인 + 큰 들어가기 버튼 -->
+    <div class="login-field">
+      <label for="login-empno">사번 또는 사무소명</label>
+      <input type="text" id="login-empno" placeholder="사번 또는 사무소명(예: 경인1)" autocomplete="username" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')doLogin()">
+      <p class="login-mailhint">사번 로그인이 안 되면 이메일 앞부분 입력 <span style="white-space:nowrap">(예: <b>bear1004</b>@daewoong.co.kr)</span></p>
     </div>
-    <div id="login-error" style="color:#e53e3e;font-size:12px;margin:-4px 0 10px;display:none">사번/사무소명을 찾을 수 없습니다. 담당자에게 문의해주세요.</div>
-    <button class="btn btn-save" style="width:100%;padding:10px" onclick="doLogin()">로그인</button>
-    <div class="login-hint">
-      <div>담당자/CM - 사번으로 로그인</div>
-      <div>소장님 - 사무소명으로 로그인</div>
-    </div>
+    <label class="login-keep"><input type="checkbox" id="login-keep" checked> 자동로그인</label>
+    <div id="login-error" class="login-err" role="alert" style="display:none">등록되지 않은 사번이나 사무소명이에요. 이혜선 CM에게 문의해 주세요.</div>
+    <button class="login-go" id="login-go" onclick="doLogin()">들어가기</button>
     <!-- 로그인 문의처(사용자 요청 12/10) -->
-    <div class="login-contact">로그인 문의 - 경인1사무소 이혜선CM</div>
+    <div class="login-contact">로그인 문의 · 경인1사무소 이혜선 CM</div>
   </div>
  </div>
 </div>
@@ -918,7 +931,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
           <div class="sb-nat-title">전국 사업부 현황</div>
           <div class="sb-nat-lock" id="sb-nat-lock">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#e53e3e" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            신사업팀장·사업부장·간호사 권한
+            사번·이메일로 로그인하면 열려요
           </div>
         </div>
       </div>
@@ -1379,6 +1392,54 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 var SUPA_URL='https://cmwmadacnlygdbrhxviy.supabase.co';
 var SUPA_KEY='sb_publishable_reUVI9bruxlgjYt1sCjGhw_D223oAK-';
 var db=supabase.createClient(SUPA_URL,SUPA_KEY);
+// [12/15] 타 사업부 현황을 사번·이메일 로그인 전원에게 열면서(사용자 요청), MR·소장 등이 다른 사무소를 볼 때는
+// 저장·수정·삭제를 한 곳에서 막음 - 메모·의협회비·교육이수·일정 같은 기존 데이터가 다른 사무소 사람 손에
+// 바뀌거나 지워지지 않도록. 저장 함수가 여러 곳(30곳 넘음)이라 하나씩 막으면 빠지는 곳이 생겨서 DB 호출 자체에서 막음.
+// 관리자·사업부장·신사업팀장·간호사는 원래 다른 사무소를 다루던 역할이라 기존 그대로(간호사 캘린더 보기 전용도 그대로).
+(function(){
+  var _from=db.from.bind(db), _lastNotice=0;
+  function blockedResult(){
+    var res={data:null, error:{message:'다른 사무소는 보기만 가능해요'}};
+    var p=new Proxy(function(){}, {
+      get:function(t,k){
+        if(k==='then') return function(ok,ng){ return Promise.resolve(res).then(ok,ng); };
+        if(k==='catch') return function(){ return Promise.resolve(res); };
+        if(k==='finally') return function(f){ return Promise.resolve(res).finally(f); };
+        return function(){ return p; };
+      },
+      apply:function(){ return p; }
+    });
+    return p;
+  }
+  db.from=function(table){
+    var q=_from(table);
+    if(typeof isReadOnlyOtherOffice!=='function'||!isReadOnlyOtherOffice()) return q;
+    ['insert','update','upsert','delete'].forEach(function(m){
+      q[m]=function(){
+        var now=Date.now();
+        if(now-_lastNotice>3000){
+          _lastNotice=now;
+          showReadOnlyNotice();
+          // 화면에 먼저 바뀐 값(체크·메모 등)이 남지 않게 이 사무소 데이터를 다시 불러옴
+          if(typeof setCurrentOffice==='function'&&currentOffice) setTimeout(function(){ setCurrentOffice(currentOffice); }, 300);
+        }
+        return blockedResult();
+      };
+    });
+    return q;
+  };
+})();
+function showReadOnlyNotice(){
+  var d=document.getElementById('ro-notice');
+  if(!d){
+    d=document.createElement('div'); d.id='ro-notice';
+    d.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:3100;background:#2D2926;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap;transition:opacity .2s';
+    document.body.appendChild(d);
+  }
+  d.textContent='👀 '+currentOffice+' 사무소는 보기만 가능해요 · 저장되지 않았어요';
+  d.style.opacity='1'; d.style.display='block';
+  clearTimeout(d._t); d._t=setTimeout(function(){ d.style.opacity='0'; setTimeout(function(){ d.style.display='none'; },220); }, 2600);
+}
 
 var REQUESTS = [];
 
@@ -4413,7 +4474,11 @@ function evInOffice(e){
 // 사무소 전환은 "전국 사업부 현황"(selectNatOffice)에서만 하고, 여기는 현재 사무소명을 고정 텍스트로만 표시
 function renderOfficeSelect(){
   var fixed=document.getElementById('officeFixedLabel');
-  if(fixed) fixed.textContent=(currentOffice||'경인1')+'사무소';
+  if(fixed){
+    fixed.textContent=(currentOffice||'경인1')+'사무소';
+    // 다른 사무소를 보기만 하는 중이면 작은 표시(사무소명 옆) - 큰 글씨에 붙이면 줄이 넘어가서 배지로 분리
+    if(isReadOnlyOtherOffice()){ var bd=document.createElement('span'); bd.className='sb-ro-badge'; bd.textContent='👀 보기 전용'; fixed.appendChild(bd); }
+  }
 }
 function setCurrentOffice(o){
   currentOffice=o;
@@ -4469,6 +4534,17 @@ function loadEmployees(){
   });
 }
 function isMultiOfficeRole(role){ return MULTI_OFFICE_ROLES.indexOf(role)>=0; }
+// [12/15] 전국(타 사업부) 현황은 사번·이메일로 로그인한 사람이면 모두 열람(사용자 요청: 그동안 관리자급만 열려 있었음).
+// 사무소명 약식 입장(office-view)은 누가 들어왔는지 모르는 입장이라 그 사무소 전용으로 둠.
+function canBrowseOtherOffices(){
+  if(!currentUser) return false;
+  if(isMultiOfficeRole(currentUser.role)) return true;
+  return !!(currentUser.emp_no&&currentUser.emp_no!=='office-view');
+}
+// 다른 사무소를 보기만 하는 경우 - MR·소장 등이 내 사무소가 아닌 곳을 볼 때(db.from 감싼 곳에서 저장을 막음)
+function isReadOnlyOtherOffice(){
+  return !!(currentUser&&!isMultiOfficeRole(currentUser.role)&&currentUser.office&&currentOffice&&currentOffice!==currentUser.office);
+}
 // 화면에 보이는 역할 이름 - DB/권한 판단에 쓰는 값은 '간호사' 그대로 두고 표기만 '교육간호사'(사용자 요청)
 function roleLabel(role){ return role==='간호사'?'교육간호사':(role||''); }
 
@@ -4487,51 +4563,98 @@ function isNurseViewingOtherOffice(){
   return !!(currentUser&&currentUser.role==='간호사'&&currentUser.office&&currentOffice!==currentUser.office);
 }
 function blockIfOtherOfficeCalendar(){
-  if(!isNurseViewingOtherOffice()) return false;
+  if(!isNurseViewingOtherOffice()&&!isReadOnlyOtherOffice()) return false;
   alert('다른 사무소 캘린더는 보기만 가능해요.\n일정은 '+currentUser.office+' 캘린더에서 관리해 주세요.');
   return true;
+}
+// [12/15] 로그인 입력값 정리 - 일만사 다있소(normEmp/mailId)와 같은 규칙이라 두 앱에 같은 걸 넣으면 같은 사람으로 들어옴.
+// 사번이 없는 소장님·팀장님은 회사 이메일 앞부분(예: bear1004@daewoong.co.kr → bear1004)으로 등록·로그인.
+//  · "@"가 있으면 앞부분만, 소문자, 영문·숫자만(ny_jo → nyjo)
+//  · 숫자만 7자리보다 길면 뒤 7자리(1202250179 → 2250179, MR 사번은 findMRBySabun이 "120"을 다시 붙여 찾음)
+//  · 영문이 섞이면 이메일 앞부분으로 봄
+function loginMailId(v){ return String(v||'').trim().split('@')[0].toLowerCase().replace(/[^a-z0-9]/g,''); }
+function normLoginId(v){
+  v=String(v||'').trim();
+  if(/@/.test(v)) return loginMailId(v);
+  var d=v.replace(/\D/g,'');
+  if(d.length>7&&d===v.replace(/[\s-]/g,'')) return d.slice(-7);
+  return /[A-Za-z]/.test(v)?loginMailId(v):v;
+}
+// "경인1", "경인1사무소", "경인 1" 모두 같은 사무소로 인식
+function loginOfficeName(v){
+  var o=String(v||'').replace(/\s|사무소/g,'');
+  return NATIONAL_OFFICES.indexOf(o)>=0?o:null;
+}
+// 입력 그대로 → 정리한 값 순서로 찾음(기존에 쓰던 입력 방식도 그대로 통함)
+function loginCandidates(v){
+  var raw=String(v||'').trim(), n=normLoginId(raw);
+  return n&&n!==raw?[raw,n]:[raw];
+}
+function findEmployeeByLogin(v){
+  var cands=loginCandidates(v);
+  for(var i=0;i<cands.length;i++){
+    var c=cands[i], cl=c.toLowerCase();
+    var emp=EMPLOYEES.find(function(e){ var no=String(e.emp_no||''); return no===c||no.toLowerCase()===cl; });
+    if(emp) return emp;
+  }
+  return null;
+}
+function findMRByLogin(v){
+  var cands=loginCandidates(v).filter(function(c){ return /^\d+$/.test(c); });
+  var i=0;
+  function next(){
+    if(i>=cands.length) return Promise.resolve(null);
+    var c=cands[i++];
+    return findMRBySabun(c).then(function(m){ return m?{mgr:m, key:c}:next(); });
+  }
+  return next();
+}
+function enterAs(user, office){
+  currentUser=user;
+  document.getElementById('login-ov').classList.add('login-hide');
+  switchView(homeViewForRole());
+  setCurrentOffice(office);
+  applyRoleGating();
 }
 function doLogin(){
   var input=document.getElementById('login-empno').value.trim();
   var errEl=document.getElementById('login-error');
+  var keepEl=document.getElementById('login-keep');
+  var keep=!keepEl||keepEl.checked;
   errEl.style.display='none';
   if(!input) return;
   // 사번 대신 사무소명(예: "경인1")을 그대로 입력하면 그 사무소 조회 전용으로 바로 입장 - 사번을
   // 모르는 MR들을 위한 약식 입장. 최소 권한(MR, 멀티오피스 아님)이라 업로드·직원관리·다른 사무소
   // 전환 같은 관리 기능은 전혀 못 쓰고 딱 그 사무소 조회만 가능함 - guestLogin과 동일하게 세션에만
   // 유지되고 새로고침하면 다시 로그인해야 함(localStorage에 저장 안 함)
-  if(NATIONAL_OFFICES.indexOf(input)>=0){
-    currentUser={id:0, emp_no:'office-view', name:input+' 조회', role:'MR', office:input};
-    document.getElementById('login-ov').classList.add('login-hide');
-    switchView(homeViewForRole());
-    setCurrentOffice(input);
-    applyRoleGating();
+  var officeIn=loginOfficeName(input);
+  if(officeIn){
+    enterAs({id:0, emp_no:'office-view', name:officeIn+' 조회', role:'MR', office:officeIn}, officeIn);
     return;
   }
+  var goBtn=document.getElementById('login-go');
+  if(goBtn){ goBtn.disabled=true; goBtn.textContent='들어가는 중…'; }
+  function done(){ if(goBtn){ goBtn.disabled=false; goBtn.textContent='들어가기'; } }
+  // 자동로그인 체크를 끄면 이번 창에서만 로그인(공용 PC 등) - 저장된 사번도 지움
+  function remember(key){ try{ if(keep) localStorage.setItem('wc_emp_no', key); else localStorage.removeItem('wc_emp_no'); }catch(e){} }
   loadEmployees().then(function(){
-    var emp=EMPLOYEES.find(function(e){return e.emp_no===input;});
+    var emp=findEmployeeByLogin(input);
     if(emp){
-      currentUser=emp;
-      localStorage.setItem('wc_emp_no', input);
-      document.getElementById('login-ov').classList.add('login-hide');
-      switchView(homeViewForRole());
-      setCurrentOffice(emp.office||'경인1');
-      applyRoleGating();
+      done();
+      remember(emp.emp_no);
+      enterAs(emp, emp.office||'경인1');
       return;
     }
     // MR은 employees가 아니라 사무소별 managers 테이블에 사번(emp_no)이 있어서, employees에
     // 없으면 managers를 사무소 구분 없이 전체 검색해서 한 번 더 찾아본다 - 찾으면 그 담당자가
     // 실제 속한 사무소로 자동 입장(엑셀 자체에 담당자별 소속 사무소가 있으니 이걸 그대로 반영)
-    findMRBySabun(input).then(function(mgr){
-      if(!mgr){ errEl.style.display='block'; return; }
-      currentUser={id:0, emp_no:input, name:mgr.name, role:'MR', office:mgr.office, mr_code:mgr.code};
-      localStorage.setItem('wc_emp_no', input);
-      document.getElementById('login-ov').classList.add('login-hide');
-      switchView(homeViewForRole());
-      setCurrentOffice(mgr.office);
-      applyRoleGating();
+    return findMRByLogin(input).then(function(hit){
+      done();
+      if(!hit){ errEl.style.display='block'; return; }
+      remember(hit.key);
+      enterAs({id:0, emp_no:hit.key, name:hit.mgr.name, role:'MR', office:hit.mgr.office, mr_code:hit.mgr.code}, hit.mgr.office);
     });
-  });
+  }).catch(function(e){ done(); console.error(e); errEl.style.display='block'; });
 }
 // 사번으로 담당자(MR) 찾기 - managers는 사무소별로만 로드되므로(loadManagers는 currentOffice
 // 스코프), 로그인 시점엔 사무소를 아직 모르니 여기서만 예외적으로 전사무소 통합 조회를 한다.
@@ -4615,28 +4738,17 @@ function tryAutoLogin(){
   var saved=localStorage.getItem('wc_emp_no');
   if(!saved) return;
   loadEmployees().then(function(){
-    var emp=EMPLOYEES.find(function(e){return e.emp_no===saved;});
-    if(emp){
-      currentUser=emp;
-      document.getElementById('login-ov').classList.add('login-hide');
-      switchView(homeViewForRole());
-      setCurrentOffice(emp.office||'경인1');
-      applyRoleGating();
-      return;
-    }
-    findMRBySabun(saved).then(function(mgr){
-      if(!mgr) return; // 못 찾으면 그냥 로그인 화면 유지(자동 로그인 실패)
-      currentUser={id:0, emp_no:saved, name:mgr.name, role:'MR', office:mgr.office, mr_code:mgr.code};
-      document.getElementById('login-ov').classList.add('login-hide');
-      switchView(homeViewForRole());
-      setCurrentOffice(mgr.office);
-      applyRoleGating();
+    var emp=findEmployeeByLogin(saved);
+    if(emp){ enterAs(emp, emp.office||'경인1'); return; }
+    findMRByLogin(saved).then(function(hit){
+      if(!hit) return; // 못 찾으면 그냥 로그인 화면 유지(자동 로그인 실패)
+      enterAs({id:0, emp_no:hit.key, name:hit.mgr.name, role:'MR', office:hit.mgr.office, mr_code:hit.mgr.code}, hit.mgr.office);
     });
   });
 }
 function applyRoleGating(){
   if(!currentUser) return;
-  var multi=isMultiOfficeRole(currentUser.role);
+  var multi=canBrowseOtherOffices(); // 전국 사업부 현황 열람(사무소 전환) 가능 여부
   var isAdmin=currentUser.role==='관리자';
   renderOfficeSelect(); // 역할이 바뀌었으니 드롭다운/고정텍스트 표시모드도 다시 계산
   var natEl=document.getElementById('sb-nat');
@@ -5390,7 +5502,7 @@ function renderCalHeadTitle(){
   var el=document.getElementById('cal-head-title');
   if(!el) return;
   var cm=officeCM(currentOffice);
-  el.textContent=currentOffice+'사무소 캘린더'+(cm?('('+cm.name+'CM)'):'')+(isNurseViewingOtherOffice()?' · 👀 보기 전용':'');
+  el.textContent=currentOffice+'사무소 캘린더'+(cm?('('+cm.name+'CM)'):'')+((isNurseViewingOtherOffice()||isReadOnlyOtherOffice())?' · 👀 보기 전용':'');
 }
 // ===== 유틸 =====
 function escapeHtml(s){
@@ -5739,7 +5851,7 @@ function buildChip(ev, isAll){
   }
 
   var cb=document.createElement('input');cb.type='checkbox';cb.checked=ev.checked;
-  if(isNurseViewingOtherOffice()) cb.disabled=true; // 다른 사무소 캘린더는 방문 체크도 못 바꿈(보기 전용)
+  if(isNurseViewingOtherOffice()||isReadOnlyOtherOffice()) cb.disabled=true; // 다른 사무소 캘린더는 방문 체크도 못 바꿈(보기 전용)
   cb.onclick=function(e){
     e.stopPropagation();ev.checked=cb.checked;
     // 사용자가 직접 체크박스를 조작하면 checked_manual을 true로 남겨서, 이후 autoCheckPastEvents가
@@ -9162,7 +9274,8 @@ function autoCheckPastEvents(){
       ev.checked=true; changed.push(ev.id);
     }
   });
-  if(changed.length){
+  // 보기 전용(다른 사무소)일 땐 화면 표시만 하고 저장은 그 사무소 사람이 열 때 됨 - 저장 차단 안내가 반복해서 뜨지 않게
+  if(changed.length&&!isReadOnlyOtherOffice()){
     db.from('schedules').update({checked:true}).in('id',changed).then(function(res){
       if(res.error) console.error(res.error);
     });
