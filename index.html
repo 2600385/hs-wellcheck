@@ -416,7 +416,11 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    맞춤)으로 되돌리고, 대신 카드 내부를 flex-column + khint에 margin-top:auto를 줘서(아래
    .miniCard 참고) 부연설명이 카드 맨 아래로 붙게 함 - 높이는 맞추면서 "숫자 바로 밑 여백"
    대신 "숫자와 설명 사이"에 여백이 생기게 하는 절충 */
-.miniGrid{display:grid;grid-template-columns:1.1fr 1.1fr 1fr .85fr .85fr;gap:12px}
+.miniGrid{display:grid;grid-template-columns:1.15fr 1.1fr 1fr .85fr .7fr;grid-template-rows:auto auto;gap:12px}
+.miniGrid>.mNext,.miniGrid>.evalWeighted,.miniGrid>.evalScore{grid-row:1/3}
+.miniGrid>.claimChurn{grid-column:4;grid-row:1}
+.miniGrid>.evalRate{grid-column:4;grid-row:2}
+.miniGrid>.c40{grid-column:5;grid-row:1/3}
 .miniCard{border:1px solid #eadfd4;background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;min-height:78px;display:flex;flex-direction:column}
 .miniCard:hover{box-shadow:0 8px 18px rgba(80,50,20,.08)}
 /* 카드마다 숫자 굵기가 서로 달라 보인다는 지적 - <b>는 브라우저 기본 굵기(보통 700)만 걸리고
@@ -463,49 +467,18 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .miniCard.c40{border-top:4px solid #b5d8c4;background:#F6FCF8}
 .c40-big{display:block;font-size:36px;line-height:1.15;font-weight:950;color:#3E8F5D;letter-spacing:-.5px}
 .ind-badge{font-size:9px;font-weight:700;color:#3E8F5D;background:#E4F5EE;border-radius:999px;padding:1px 5px;vertical-align:middle;white-space:nowrap}
-/* 숫자 하나짜리 카드(청구이탈·청구전환율·40명 전환후보)는 옆 큰 카드 높이에 맞춰 늘어나면 숫자와 설명 사이가
-   휑해서(12/19 사용자 지적) 낮은 가로형으로: 제목 한 줄, 그 밑에 큰 숫자(왼쪽) + 설명(오른쪽) */
-.miniCard.side{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:14px;align-items:center;min-height:0}
-.miniCard.side .klbl{grid-column:1/-1;align-self:start}
-.miniCard.side>b{margin:0}
-.miniCard.side .khint{margin:0;padding:0;font-size:11.5px;line-height:1.55}
+/* (12/19) 평가기준 대응은 한 줄로(두 줄로 늘리면 영역이 넓어져 보기 불편 - 사용자 확인).
+   큰 카드 3장(등급 현황·공식 인정·환자수 대비 GAP) 옆에 청구이탈+청구전환율을 한 칸에 위아래로 쌓고,
+   40명 전환후보는 그 옆 한 칸 - 숫자 카드 둘을 쌓은 만큼 큰 카드들이 좁아지지 않음 */
+.gap-col,.ew-left,.ew-right{display:block}
+.miniCard.side{display:flex;flex-direction:column;min-height:0}
+.miniCard.side>b{margin:2px 0 0}
+.miniCard.side .khint{margin-top:auto;padding-top:6px;font-size:11.5px;line-height:1.55}
 .miniCard.side .khint b{display:inline;font-size:inherit;margin:0;font-weight:900}
 .miniCard.side .rate-bar{margin:0 0 6px}
-/* 배치 A: 큰 카드 3장 + 오른쪽 한 칸에 숫자 카드 3장을 세로로 / 배치 B: 큰 카드 3장 한 줄, 숫자 카드 3장은 밑에 한 줄 */
-.miniGrid.layA{grid-template-columns:1.05fr 1.15fr 1.05fr 1.2fr}
-.miniGrid.layA>.mNext,.miniGrid.layA>.evalWeighted,.miniGrid.layA>.evalScore{grid-row:span 3}
-.miniGrid.layA>.side{grid-column:4}
-.miniGrid.layB{grid-template-columns:repeat(3,minmax(0,1fr))}
-/* 배치 C(12/19 "평가기준 대응이 너무 길다 - 세로 줄이고 청구이탈·청구전환율·40명 전환후보는 정사각으로, 옆 카드들은
-   가로로 길게" 요청): 윗줄 = 7~12월 등급 현황(달 6칸을 3칸×2줄로 납작하게) + 정사각 숫자 카드 3장,
-   아랫줄 = 금액 카드 2장을 가로로 넓고 낮게(공식 인정은 금액|담당자 칩 좌우로, 환자수 대비 GAP은 세 덩어리를 옆으로) */
-.gap-col,.ew-left,.ew-right{display:block}
-@media (min-width:769px){
-  .miniGrid.layC{grid-template-columns:minmax(0,1fr) minmax(0,1fr) repeat(3,clamp(150px,15%,200px))}
-  .miniGrid.layC>.mNext{grid-column:1/3;grid-row:1;position:relative;min-height:0}
-  .miniGrid.layC>.claimChurn{grid-column:3;grid-row:1}
-  .miniGrid.layC>.evalRate{grid-column:4;grid-row:1}
-  .miniGrid.layC>.c40{grid-column:5;grid-row:1}
-  .miniGrid.layC>.evalWeighted{grid-column:1/3;grid-row:2}
-  .miniGrid.layC>.evalScore{grid-column:3/6;grid-row:2}
-  .miniGrid.layC>.mNext .mg-legend{position:absolute;top:12px;right:14px;margin:0;gap:16px}
-  .miniGrid.layC>.mNext .mg-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
-  .miniGrid.layC>.mNext .mg-row{grid-template-columns:auto 1fr;grid-template-areas:"m pill" "amt amt";row-gap:2px;padding:6px 10px;border:1px solid #F0EAF8;background:#FCFBFE;border-radius:10px}
-  .miniGrid.layC>.mNext .mg-row.mg-cur{background:#FBF4E8;border-color:#F0DDBD}
-  .miniGrid.layC>.mNext .mg-m{grid-area:m}
-  .miniGrid.layC>.mNext .mg-row>:nth-child(2){grid-area:pill;justify-self:end}
-  .miniGrid.layC>.mNext .mg-amt{grid-area:amt;text-align:left;font-size:15px}
-  .miniGrid.layC>.side{display:flex;flex-direction:column;align-items:stretch}
-  .miniGrid.layC>.side .khint{margin-top:auto;padding-top:6px}
-  .miniGrid.layC>.side .rate-bar{margin:2px 0 6px}
-  .miniGrid.layC>.evalWeighted>b{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:18px;align-items:start}
-  .miniGrid.layC>.evalWeighted .gradeMixRow{margin-top:4px;padding-top:0;border-top:0}
-  .miniGrid.layC>.evalWeighted .khint{padding-top:6px}
-  .miniGrid.layC>.evalScore>b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px;align-items:start}
-  .miniGrid.layC>.evalScore .eval-row{flex-direction:column;align-items:flex-start;margin-top:2px}
-  .miniGrid.layC>.evalScore .eval-row-sub{text-align:left}
-  .miniGrid.layC>.evalScore .gap-col-res .eval-row-gap{margin-top:2px;padding-top:0;border-top:0;padding-left:14px;border-left:1px dashed #eadfd4}
-}
+/* 40명 전환후보는 두 칸 높이를 혼자 쓰니 숫자+설명을 한 덩어리로 카드 세로 가운데에 */
+.miniGrid>.c40>b{margin-top:auto}
+.miniGrid>.c40 .khint{margin-top:4px;margin-bottom:auto;word-break:keep-all}
 
 .gradeMixRow{margin-top:8px;padding-top:8px;border-top:1px dashed #eadfd4;display:flex;flex-wrap:wrap;gap:4px}
 .gradeMixChip{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px}
@@ -1404,6 +1377,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
     <div class="dm-fields">
       <div class="dm-field"><div class="dm-field-lbl">시간대</div><div class="dm-field-val" id="dm-time">—</div></div>
       <div class="dm-field" id="dm-checked-fld"><div class="dm-field-lbl">방문 체크</div><div class="dm-field-val" id="dm-checked">—</div></div>
+      <div class="dm-field" id="dm-nurse-fld" style="grid-column:span 2;display:none"><div class="dm-field-lbl">교육간호사</div><div class="dm-field-val" id="dm-nurse">—</div></div>
       <div class="dm-field" id="dm-lastvisit-fld" style="grid-column:span 2"><div class="dm-field-lbl">마지막 CM 방문일</div><div class="dm-field-val" id="dm-lastvisit">—</div></div>
     </div>
     <div id="dm-gauge-block" style="margin-bottom:12px">
@@ -4287,7 +4261,16 @@ var MANUAL_CHECK_IDS = new Set();
 function rowToEv(r){
   return {id:r.id, year:r.year, month:r.month, day:r.day, mr:r.mr, mrOffice:r.mr_office||'', label:r.label,
     time:r.time_slot, exactTime:r.exact_time||'', exactTimeEnd:r.exact_time_end||'', evType:r.ev_type, region:r.region, patients:r.patients,
-    memo:r.memo||'', situation:r.situation||'', decidedAt:r.decided_at||null, checked:r.checked, checkedManual:(!!r.checked_manual)||MANUAL_CHECK_IDS.has(r.id), status:r.status};
+    memo:r.memo||'', situation:r.situation||'', decidedAt:r.decided_at||null, checked:r.checked, checkedManual:(!!r.checked_manual)||MANUAL_CHECK_IDS.has(r.id), status:r.status,
+    nurseName:r.nurse_name||'', nurseEmpNo:r.nurse_emp_no||''};
+}
+// (12/19) 일정을 맡은 교육간호사를 저장할 때 같이 남김(schedules.nurse_name/nurse_emp_no) - 예전엔 "그 사무소의 지금 CM"으로만
+// 이름을 보여줘서, 간호사가 다른 사무소로 옮기면 지난 일정에 새 CM 이름이 붙는 문제가 있었음(사용자 확인).
+// 간호사 본인이 자기 사무소에 넣으면 본인, MR·소장 등이 요청으로 넣으면 그 사무소 담당 CM. 수정할 땐 건드리지 않음.
+function nurseStampForOffice(office){
+  if(currentUser&&currentUser.role==='간호사'&&currentUser.office===office&&currentUser.emp_no) return {nurse_name:currentUser.name, nurse_emp_no:currentUser.emp_no};
+  var cm=officeCM(office);
+  return cm?{nurse_name:cm.name, nurse_emp_no:cm.emp_no}:{};
 }
 // "14:30" -> "2p30", "09:00" -> "9a", "14:00" -> "2p"
 function compactTime(t){
@@ -6104,6 +6087,7 @@ function saveEv(){
   } else if(isLeave){
     // 거래처 외 일정(연차/학소/내근/기타)은 방문 요청이 아니라 본인 개인 일정이라, 승인 절차 없이 바로 캘린더에 반영
     row.checked=false; row.status='approved';
+    Object.assign(row, nurseStampForOffice(currentOffice));
     db.from('schedules').insert(row).then(function(res){
       if(res.error){alert('저장 실패: '+res.error.message);return;}
       closeAdd(); loadSchedules();
@@ -6113,6 +6097,7 @@ function saveEv(){
     // 넣을 땐 스스로 승낙할 대상이 없으므로 승낙 절차 없이 바로 캘린더에 반영
     var isNurse=currentUser&&currentUser.role==='간호사';
     row.checked=false; row.status=isNurse?'approved':'pending';
+    Object.assign(row, nurseStampForOffice(currentOffice));
     db.from('schedules').insert(row).then(function(res){
       if(res.error){alert('저장 실패: '+res.error.message);return;}
       closeAdd(); loadSchedules();
@@ -6144,9 +6129,10 @@ function fetchOtherNurseVisits(label){
       .map(function(r){ var e=rowToEv(r); e.nurseOffice=r.office; return e; });
   });
 }
-function nurseTagText(office){
-  var cm=officeCM(office);
-  return (cm?cm.name+'CM ':'')+'('+officeShortName(office)+')';
+function nurseTagText(office, name){
+  // 일정에 저장된 교육간호사 이름이 있으면 그걸 쓰고(사무소를 옮겨도 그대로), 없으면 예전처럼 그 사무소 지금 CM
+  var nm=name||((officeCM(office)||{}).name||'');
+  return (nm?nm+'CM ':'')+'('+officeShortName(office)+')';
 }
 var _detailHistToken=0;
 function openDetail(id){
@@ -6168,6 +6154,9 @@ function openDetail(id){
     badge.style.background=m.bg; badge.style.color=m.t;
   }
   document.getElementById('dm-time').textContent=timeLabel(ev.time)+(ev.exactTime?' · '+timeRangeLabel(ev):'');
+  // 이 일정을 맡은 교육간호사(저장 때 자동으로 남은 이름) - 기록이 없는 예전 일정이면 칸을 숨김
+  var nurseFld=document.getElementById('dm-nurse-fld');
+  if(nurseFld){ nurseFld.style.display=ev.nurseName?'':'none'; document.getElementById('dm-nurse').textContent=ev.nurseName?ev.nurseName+'CM':''; }
   // 연차/학소/내근/기타 같은 거래처 외 일정은 방문 체크·마지막 방문일·웰체크 활성도·방문 이력이 의미가 없어 숨김
   document.getElementById('dm-checked-fld').style.display=isLeave?'none':'';
   document.getElementById('dm-lastvisit-fld').style.display=isLeave?'none':'';
@@ -6199,7 +6188,7 @@ function openDetail(id){
         return new Date(a.year,a.month-1,a.day) - new Date(b.year,b.month-1,b.day);
       });
       var lastV=visited.length>0?visited[visited.length-1]:null;
-      document.getElementById('dm-lastvisit').textContent=lastV?ev.label+'('+lastV.year+'.'+lastV.month+'.'+lastV.day+')'+(lastV.nurseOffice?' · '+nurseTagText(lastV.nurseOffice):''):'방문 이력 없음';
+      document.getElementById('dm-lastvisit').textContent=lastV?ev.label+'('+lastV.year+'.'+lastV.month+'.'+lastV.day+')'+(lastV.nurseOffice?' · '+nurseTagText(lastV.nurseOffice, lastV.nurseName):''):'방문 이력 없음';
       var hist=document.getElementById('dm-hist');
       var pastVisits=visited.slice().reverse().slice(0,8); // 최신순으로 최대 8건
       hist.innerHTML=pastVisits.length
@@ -6207,7 +6196,7 @@ function openDetail(id){
             var dstr=e.year+'.'+e.month+'.'+e.day;
             var tstr=timeLabel(e.time)+(e.exactTime?' · '+timeRangeLabel(e):'');
             return '<div class="hist-item"><span class="hist-date">'+dstr+'</span><span>'+tstr+' 방문 완료</span>'
-              +(e.nurseOffice?'<span class="hist-nurse">'+escapeHtml(nurseTagText(e.nurseOffice))+'</span>':'')+'</div>';
+              +(e.nurseOffice?'<span class="hist-nurse">'+escapeHtml(nurseTagText(e.nurseOffice, e.nurseName))+'</span>':'')+'</div>';
           }).join('')
         : '<div style="font-size:11px;color:var(--t3)">방문 완료 이력이 없습니다</div>';
     };
@@ -7053,8 +7042,6 @@ function claimChurnInfo(){
   Object.keys(prevAmt).forEach(function(id){ prevCnt++; if(!nowHas[id]){ churn[id]=prevAmt[id]; churnCnt++; } });
   return {churn:churn, churnCnt:churnCnt, prevCnt:prevCnt};
 }
-// 평가기준 대응 카드 배치(시안 비교용): 'layA' = 큰 카드 3장 + 오른쪽에 숫자 카드 3장 세로 / 'layB' = 숫자 카드 3장을 밑에 한 줄 / 'layC' = 등급 현황 가로 띠 + 금액 2장·정사각 3장 한 줄
-var ST_MINI_LAYOUT='layC';
 function renderStKPI(){
   var k=stKpiData();
   var stTitleEl=document.getElementById('strategy-title');
@@ -7197,7 +7184,7 @@ function renderStKPI(){
     var gap2Color=gap2>=0?'#1048A0':'#B01A1A';
     // 좁은 화면에서 "비일만\n사"처럼 단어 중간에서 끊기지 않게, "+" 앞뒤 덩어리 단위로만 줄바꿈
     var subLine=function(parts){ return '<span class="eval-row-sub">'+parts.map(function(t){ return '<span style="white-space:nowrap">'+t+'</span>'; }).join(' + ')+'</span>'; };
-    // (12/19) 넓고 낮은 카드(배치 C)에서는 세 덩어리(총 환자수 기준 / 총 평가실적 / GAP)를 옆으로 나란히 놓도록 gap-col로 묶음
+    // 세 덩어리(총 환자수 기준 / 총 평가실적 / GAP)를 gap-col로 묶어 둠(카드 모양을 바꿀 때 CSS만으로 배치 가능하게)
     evalMinis.push(['evalScore','환자수 대비 GAP'+estBadge,
       '<span class="gap-col">'+evalRow('총 환자수 기준', companyMoney(patientBase), {})
       + subLine(nonP?['일만사 '+(ec.patientCnt||0).toLocaleString()+'명','비일만사 '+nonP.toLocaleString()+'명 × 1만원']:['일만사 '+(ec.patientCnt||0).toLocaleString()+'명 × 1만원'])+'</span>'
@@ -7270,14 +7257,13 @@ function renderStKPI(){
   var claimChurnCard=['claimChurn','청구이탈','<span class="churn-big">'+k.claimChurn+'처</span>',
     '전월 청구 있음 '+k.prevClaimCnt+'처 중<br><span style="color:#B01A1A;font-weight:700;white-space:nowrap">→ 당월 청구 없음 '+k.claimChurn+'처</span>','claimchurn'];
   // (12/19) 40명 전환후보 카드 다시 추가 - 평가기준은 아니고 교육간호사가 보는 활성지표라 "활성지표" 표시를 붙이고,
-  // 숫자 카드 3장(청구이탈·청구전환율·40명 전환후보)은 낮은 가로형(side)으로 큰 카드 3장 옆/밑에 모음
+  // 숫자 카드(청구이탈·청구전환율·40명 전환후보)는 side - 청구이탈+청구전환율은 한 칸에 위아래로, 40명은 옆 한 칸(.miniGrid CSS)
   var cand40Cnt=r.filter(function(c){ var p=c.patients||0; return p>=35&&p<=39; }).length;
   var cand40Card=['c40','40명 전환후보 <span class="ind-badge">활성지표</span>','<span class="c40-big">'+cand40Cnt+'처</span>',
-    '<span style="white-space:nowrap">일만사&웰체크 35~39명</span><br><span style="color:#3E8F5D;font-weight:700;white-space:nowrap">→ 40명까지 1~5명 남음</span>','cand40'];
+    '일만사&웰체크 35~39명<br><span style="color:#3E8F5D;font-weight:700;white-space:nowrap">→ 40명까지 1~5명</span>','cand40'];
   var SIDE_KEYS={claimChurn:1,evalRate:1,c40:1};
   var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, claimChurnCard, evalByKey.evalRate, cand40Card].filter(Boolean));
   var miniEl=document.getElementById('st-mini');
-  miniEl.classList.remove('layA','layB','layC'); miniEl.classList.add(ST_MINI_LAYOUT);
   miniEl.innerHTML=minis.map(function(x){
     // "일만사 평가·청구"(GAP) 카드는 다른 미니카드처럼 목록 필터가 아니라 월별 드릴다운 팝업을 여는
     // 특수 케이스라, setStFilter가 아니라 별도 함수를 바로 붙임
@@ -8618,7 +8604,7 @@ function onClinicSelect() {
         histList.innerHTML = list.map(function(v){
           var dateStr = v.key + '.' + v.day + ' (' + (v.time==='all'?'종일':v.time==='am'?'오전':'오후') + ')';
           return '<div style="padding:2px 0;color:'+(v.checked?'#145C38':'var(--t2)')+'">'+dateStr+' '+(v.checked?'✅ 방문완료':'⬜ 예정')
-            +(v.nurseOffice?' <span class="hist-nurse" style="margin-left:4px">'+escapeHtml(nurseTagText(v.nurseOffice))+'</span>':'')+'</div>';
+            +(v.nurseOffice?' <span class="hist-nurse" style="margin-left:4px">'+escapeHtml(nurseTagText(v.nurseOffice, v.nurseName))+'</span>':'')+'</div>';
         }).join('');
       } else {
         histSection.style.display = 'none';
@@ -8627,7 +8613,7 @@ function onClinicSelect() {
     renderAddHist(visits);
     fetchOtherNurseVisits(name).then(function(others){
       if(!others.length||document.getElementById('inp-clinic').value.trim()!==name) return;
-      var merged=visits.concat(others.map(function(e){ return {key:e.year+'-'+e.month, day:e.day, checked:true, time:e.time, nurseOffice:e.nurseOffice}; }));
+      var merged=visits.concat(others.map(function(e){ return {key:e.year+'-'+e.month, day:e.day, checked:true, time:e.time, nurseOffice:e.nurseOffice, nurseName:e.nurseName}; }));
       merged.sort(function(a,b){ var pa=a.key.split('-'), pb=b.key.split('-'); return new Date(pa[0],pa[1]-1,a.day)-new Date(pb[0],pb[1]-1,b.day); });
       renderAddHist(merged);
     });
