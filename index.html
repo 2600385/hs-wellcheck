@@ -419,11 +419,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
    맞춤)으로 되돌리고, 대신 카드 내부를 flex-column + khint에 margin-top:auto를 줘서(아래
    .miniCard 참고) 부연설명이 카드 맨 아래로 붙게 함 - 높이는 맞추면서 "숫자 바로 밑 여백"
    대신 "숫자와 설명 사이"에 여백이 생기게 하는 절충 */
-.miniGrid{display:grid;grid-template-columns:1.15fr 1.1fr 1fr .85fr .7fr;grid-template-rows:auto auto;gap:12px}
-.miniGrid>.mNext,.miniGrid>.evalWeighted,.miniGrid>.evalScore{grid-row:1/3}
-.miniGrid>.claimChurn{grid-column:4;grid-row:1}
-.miniGrid>.evalRate{grid-column:4;grid-row:2}
-.miniGrid>.c40{grid-column:5;grid-row:1/3}
+.miniGrid{display:grid;grid-template-columns:1.14fr 1.25fr 1fr .54fr .54fr .54fr;gap:10px}
 .miniCard{border:1px solid #eadfd4;background:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;min-height:78px;display:flex;flex-direction:column}
 .miniCard:hover{box-shadow:0 8px 18px rgba(80,50,20,.08)}
 /* 카드마다 숫자 굵기가 서로 달라 보인다는 지적 - <b>는 브라우저 기본 굵기(보통 700)만 걸리고
@@ -471,17 +467,35 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .c40-big{display:block;font-size:36px;line-height:1.15;font-weight:950;color:#3E8F5D;letter-spacing:-.5px}
 .ind-badge{font-size:9px;font-weight:700;color:#3E8F5D;background:#E4F5EE;border-radius:999px;padding:1px 5px;vertical-align:middle;white-space:nowrap}
 /* (12/19) 평가기준 대응은 한 줄로(두 줄로 늘리면 영역이 넓어져 보기 불편 - 사용자 확인).
-   큰 카드 3장(등급 현황·공식 인정·환자수 대비 GAP) 옆에 청구이탈+청구전환율을 한 칸에 위아래로 쌓고,
-   40명 전환후보는 그 옆 한 칸 - 숫자 카드 둘을 쌓은 만큼 큰 카드들이 좁아지지 않음 */
+   숫자 카드 3장(청구이탈·청구전환율·40명 전환후보)은 위아래로 쌓지 않고 좁은 폭으로 옆에 나란히 두고,
+   큰 카드 3장은 줄 간격·글씨를 촘촘하게 해서 줄 전체 높이를 낮춤(카드가 길다는 지적) */
 .gap-col,.ew-left,.ew-right{display:block}
 .miniCard.side{display:flex;flex-direction:column;min-height:0}
 .miniCard.side>b{margin:2px 0 0}
 .miniCard.side .khint{margin-top:auto;padding-top:6px;font-size:11.5px;line-height:1.55}
 .miniCard.side .khint b{display:inline;font-size:inherit;margin:0;font-weight:900}
 .miniCard.side .rate-bar{margin:0 0 6px}
-/* 40명 전환후보는 두 칸 높이를 혼자 쓰니 숫자+설명을 한 덩어리로 카드 세로 가운데에 */
-.miniGrid>.c40>b{margin-top:auto}
-.miniGrid>.c40 .khint{margin-top:4px;margin-bottom:auto;word-break:keep-all}
+/* 좁은 카드에서 "39처 / 중"처럼 말 덩어리 중간에서 끊기지 않게 - 덩어리(ph) 단위로만 줄바꿈 */
+.miniCard .ph{white-space:nowrap}
+@media (min-width:769px){
+  .miniGrid>.miniCard{padding:10px 12px}
+  .miniGrid .klbl span{white-space:nowrap}
+  /* 좁은 숫자 카드는 제목이 1줄/2줄로 갈려도 큰 숫자 높이가 맞도록 제목 칸 높이를 고정 */
+  .miniGrid>.side .klbl{min-height:32px;line-height:1.35}
+  .miniGrid>.side .khint{font-size:10.5px;line-height:1.5;word-break:keep-all}
+  .miniGrid .churn-big,.miniGrid .rate-big,.miniGrid .c40-big{font-size:32px}
+  .miniGrid .mg-legend{margin:1px 0 3px;font-size:9px;gap:4px}
+  .miniGrid .mg-legend>span{white-space:nowrap}
+  .miniGrid .mg-list{gap:1px}
+  .miniGrid .mg-row{padding:1px 5px;gap:5px}
+  .miniGrid .mg-row .gradePill-sm{padding:0 6px;white-space:nowrap}
+  .miniGrid .eval-row{margin-top:2px}
+  .miniGrid .eval-row-val{font-size:18px}
+  .miniGrid .eval-row-gap{margin-top:5px;padding-top:5px}
+  .miniGrid .eval-row-val-big{font-size:24px}
+  .miniGrid .gradeMixRow{margin-top:5px;padding-top:5px;gap:3px}
+  .miniGrid>.evalWeighted .khint{padding-top:5px;font-size:10.5px;line-height:1.4}
+}
 
 .gradeMixRow{margin-top:8px;padding-top:8px;border-top:1px dashed #eadfd4;display:flex;flex-wrap:wrap;gap:4px}
 .gradeMixChip{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px}
@@ -7268,7 +7282,7 @@ function renderStKPI(){
       if(hasNewEval){
         var nonIlmansaAmt=Math.max(0,ec.evalFinal-ec.claimWeighted);
         splitLine='<div style="font-size:10.5px;font-weight:700;color:var(--t3);margin-top:1px">일만사 청구 '+companyMoney(ec.claimWeighted)
-          +' + 비일만사 '+companyMoney(nonIlmansaAmt)+(ec.nonIlmansaPatient!=null?(' ('+ec.nonIlmansaPatient+'명)'):'')+'</div>';
+          +' + <span class="ph">비일만사 '+companyMoney(nonIlmansaAmt)+'</span>'+(ec.nonIlmansaPatient!=null?(' <span class="ph">('+ec.nonIlmansaPatient+'명)</span>'):'')+'</div>';
         var g=ec.evalGap||0;
         newGapRow=evalRow('GAP(등급 미달분)', (g>0?'+':'')+companyMoney(g), {color:(g<0?'#B01A1A':'#1048A0'), borderTop:true});
       }
@@ -7284,17 +7298,17 @@ function renderStKPI(){
     // (12/19) 낮은 가로형 카드로 바꾸면서 진행 막대는 숫자 밑이 아니라 오른쪽 설명 위로 옮김
     evalMinis.push(['evalRate','청구전환율'+estBadge,
       '<span class="rate-big">'+ec.rate+'%</span>',
-      '<span class="rate-bar"><i style="width:'+Math.max(0,Math.min(100,ec.rate))+'%"></i></span><span class="rate-sub">일만사처 '+ec.evalCnt+'처 중 <b>청구처 '+ec.claimCnt+'처</b></span>', null]);
+      '<span class="rate-bar"><i style="width:'+Math.max(0,Math.min(100,ec.rate))+'%"></i></span><span class="rate-sub"><span class="ph">일만사처</span> <span class="ph">'+ec.evalCnt+'처 중</span> <b>청구처 '+ec.claimCnt+'처</b></span>', null]);
   }
   // 카드 순서(사용자 확인): 등급 현황 / 공식 인정 청구금액 / 환자수 대비 GAP / 청구이탈 / 청구전환율 / 40명 전환후보.
   var evalByKey={}; evalMinis.forEach(function(x){ evalByKey[x[0]]=x; });
   var claimChurnCard=['claimChurn','청구이탈','<span class="churn-big">'+k.claimChurn+'처</span>',
-    '전월 청구 있음 '+k.prevClaimCnt+'처 중<br><span style="color:#B01A1A;font-weight:700;white-space:nowrap">→ 당월 청구 없음 '+k.claimChurn+'처</span>','claimchurn'];
+    '<span class="ph">전월 청구 있음</span> <span class="ph">'+k.prevClaimCnt+'처 중</span><br><span style="color:#B01A1A;font-weight:700"><span class="ph">→ 당월 청구</span> <span class="ph">없음 '+k.claimChurn+'처</span></span>','claimchurn'];
   // (12/19) 40명 전환후보 카드 다시 추가 - 평가기준은 아니고 교육간호사가 보는 활성지표라 "활성지표" 표시를 붙이고,
-  // 숫자 카드(청구이탈·청구전환율·40명 전환후보)는 side - 청구이탈+청구전환율은 한 칸에 위아래로, 40명은 옆 한 칸(.miniGrid CSS)
+  // 숫자 카드(청구이탈·청구전환율·40명 전환후보)는 side - 셋 다 좁은 폭으로 옆에 나란히(.miniGrid CSS, 위아래로 쌓지 않음)
   var cand40Cnt=r.filter(function(c){ var p=c.patients||0; return p>=35&&p<=39; }).length;
   var cand40Card=['c40','40명 전환후보 <span class="ind-badge">활성지표</span>','<span class="c40-big">'+cand40Cnt+'처</span>',
-    '일만사&웰체크 35~39명<br><span style="color:#3E8F5D;font-weight:700;white-space:nowrap">→ 40명까지 1~5명</span>','cand40'];
+    '<span class="ph">일만사&웰체크</span> <span class="ph">35~39명</span><br><span style="color:#3E8F5D;font-weight:700"><span class="ph">→ 40명까지</span> <span class="ph">1~5명</span></span>','cand40'];
   var SIDE_KEYS={claimChurn:1,evalRate:1,c40:1};
   var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, claimChurnCard, evalByKey.evalRate, cand40Card].filter(Boolean));
   var miniEl=document.getElementById('st-mini');
