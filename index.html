@@ -427,13 +427,12 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .miniCard .khint{font-size:11px;color:#8e857c;font-weight:800;margin-top:auto;padding-top:8px}
 .miniCard.q3{border-top:4px solid #8fb8e8}
 .miniCard.q4{border-top:4px solid #99cfb1}
-.miniCard.c40{border-top:4px solid #b5d8c4}
 /* 다음달~12월 목표를 한 카드에 담되, 예전엔 다음달만 큰 글씨 2줄이고 나머지는 작은 글씨 1줄이라
    불공평해 보인다는 지적으로 이제 달마다 "OO월 OO처 → 달성률 OO% 등급" 형태의 같은 크기 한 줄씩으로
    통일함. 클래스명을 'm9'처럼 달 숫자에 묶어두면 그 달이 아닐 땐 스타일이 안 먹는 버그가 생겨서
    ('다음달'은 매달 바뀌므로) 달과 무관한 고정 클래스명(mNext)으로 둠. 테두리색은 주황 대신
    연보라 파스텔톤으로(다른 카드들과 안 겹치게) 변경 */
-.miniCard.mNext{border-top:4px solid #E6D3B3}
+.miniCard.mNext{border-top:4px solid #C6B8EA}
 .edu-stat-grid>div{padding-left:4px !important;padding-right:4px !important}
 .edu-stat-grid>div>div:first-child{white-space:nowrap}
 .mrGoalGrid{display:grid;grid-template-columns:repeat(auto-fill,200px);justify-content:start;gap:10px}
@@ -448,12 +447,35 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .mgc-claim{margin-top:3px;font-size:11px;font-weight:800}
 .mgc-m{display:none}
 .mrGoalChip:hover{box-shadow:0 4px 12px rgba(178,106,0,.12);border-color:#F6B37C}
+.mgc-zero-note{margin-top:8px;font-size:11px;font-weight:700;color:var(--t3)}
+.mgc-zero-note a{color:#B26A00;text-decoration:none;font-weight:800}
 /* 청구기준 대응(예전엔 하단 별도 섹션이었음)을 미니카드로 합쳐서 여기로 옮김 - 청구금액 계열 색(골드).
    [2026-10월] 청구카드를 "실제 청구금액"(evalScore, 등급 무관 - 회색으로 격하)과 "공식 인정
    청구금액"(evalWeighted, 등급 반영 - 이제 이 카드가 골드 강조) 2개로 분리(사용자 확인: 등급별
    50%/100% 인정률이 생긴 뒤로는 "실제로 인정받는 금액"이 더 중요한 지표가 됨) */
-/* 평가기준 대응 카드는 색이 여러 가지라 어지럽다는 지적 - 전부 흰 바탕 + 같은 윗선 한 가지로 통일 */
-.miniCard.evalScore,.miniCard.evalWeighted,.miniCard.evalRate,.miniCard.claimChurn{border-top:4px solid #E6D3B3}
+/* 평가기준 대응 카드 색 - 한 가지 색으로 통일해 봤더니 "이전 카드별 색이 더 나았다"(12/19, 사용자 확인)고 해서
+   카드별 색으로 되돌리되 같은 성격끼리는 같은 색: 등급=보라 / 금액 2장(공식 인정·환자수 대비 GAP)=골드 /
+   청구이탈=빨강, 청구전환율=골드, 40명 전환후보=초록(거래처 목록 필터 버튼과 같은 색) */
+.miniCard.evalWeighted,.miniCard.evalScore{border-top:4px solid #E6C06A}
+.miniCard.evalWeighted{background:#FFFBF2}
+.miniCard.claimChurn{border-top:4px solid #E9B9B9;background:#FFF9F9}
+.miniCard.evalRate{border-top:4px solid #E6C06A}
+.miniCard.c40{border-top:4px solid #b5d8c4;background:#F6FCF8}
+.c40-big{display:block;font-size:36px;line-height:1.15;font-weight:950;color:#3E8F5D;letter-spacing:-.5px}
+.ind-badge{font-size:9px;font-weight:700;color:#3E8F5D;background:#E4F5EE;border-radius:999px;padding:1px 5px;vertical-align:middle}
+/* 숫자 하나짜리 카드(청구이탈·청구전환율·40명 전환후보)는 옆 큰 카드 높이에 맞춰 늘어나면 숫자와 설명 사이가
+   휑해서(12/19 사용자 지적) 낮은 가로형으로: 제목 한 줄, 그 밑에 큰 숫자(왼쪽) + 설명(오른쪽) */
+.miniCard.side{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:14px;align-items:center;min-height:0}
+.miniCard.side .klbl{grid-column:1/-1;align-self:start}
+.miniCard.side>b{margin:0}
+.miniCard.side .khint{margin:0;padding:0;font-size:11.5px;line-height:1.55}
+.miniCard.side .khint b{display:inline;font-size:inherit;margin:0;font-weight:900}
+.miniCard.side .rate-bar{margin:0 0 6px}
+/* 배치 A: 큰 카드 3장 + 오른쪽 한 칸에 숫자 카드 3장을 세로로 / 배치 B: 큰 카드 3장 한 줄, 숫자 카드 3장은 밑에 한 줄 */
+.miniGrid.layA{grid-template-columns:1.05fr 1.15fr 1.05fr 1.2fr}
+.miniGrid.layA>.mNext,.miniGrid.layA>.evalWeighted,.miniGrid.layA>.evalScore{grid-row:span 3}
+.miniGrid.layA>.side{grid-column:4}
+.miniGrid.layB{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gradeMixRow{margin-top:8px;padding-top:8px;border-top:1px dashed #eadfd4;display:flex;flex-wrap:wrap;gap:4px}
 .gradeMixChip{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px}
 .gradeMixChip.g-S{background:#E0F2FE;color:#0369A1}
@@ -746,6 +768,11 @@ td.drillable:hover .drill-ic{color:var(--dw)}
      늘어나 빈 공간이 컸음 - 이 카드만 넓혀서 줄 수를 줄임 */
   .miniGrid>.evalWeighted{flex-basis:68vw;max-width:260px}
   .miniGrid>.evalScore{flex-basis:60vw;max-width:230px}
+  /* 숫자 카드(가로형 side)는 폰의 좁은 카드 폭에선 숫자·설명을 다시 위아래로 */
+  .miniCard.side{display:flex;flex-direction:column}
+  .miniCard.side .khint{margin-top:auto;padding-top:6px}
+  .miniCard.side .rate-bar{margin:4px 0 6px}
+  .c40-big{font-size:20px!important}
   .mg-legend{font-size:8.5px}
   .mg-row{font-size:11.5px;grid-template-columns:30px auto 1fr;gap:4px;padding:1px 3px}
   /* 그래프(차트)도 PC 높이(420px) 그대로면 폰에서 스크롤을 너무 많이 잡아먹어서 "PC 툴 같다"는
@@ -6996,6 +7023,8 @@ function claimChurnInfo(){
   Object.keys(prevAmt).forEach(function(id){ prevCnt++; if(!nowHas[id]){ churn[id]=prevAmt[id]; churnCnt++; } });
   return {churn:churn, churnCnt:churnCnt, prevCnt:prevCnt};
 }
+// 평가기준 대응 카드 배치(시안 비교용): 'layA' = 큰 카드 3장 + 오른쪽에 숫자 카드 3장 세로 / 'layB' = 숫자 카드 3장을 밑에 한 줄
+var ST_MINI_LAYOUT='layB';
 function renderStKPI(){
   var k=stKpiData();
   var stTitleEl=document.getElementById('strategy-title');
@@ -7149,10 +7178,18 @@ function renderStKPI(){
       // 이번달 담당자 등급 구성(B등급↑ 몇 명 100% 인정 / C등급 몇 명 50% 인정)을 칩으로 보여줘서,
       // 왜 실제 청구금액보다 깎였는지 카드만 보고도 바로 이해되게 함
       var mrThisMonth=MR_CLAIMS.filter(function(r){ return r.office===currentOffice && r.month===ec.month; });
+      // (12/19) 활성처 0처 + 청구 0원인 담당자(퇴사·부서이동·소장님 등)는 인정률에 영향이 없어서 칩에서 빼고 몇 명 뺐는지만 표시
+      var mrZeroCnt=0;
+      mrThisMonth=mrThisMonth.filter(function(r){
+        var zero=!(Number(r.active_count)>0)&&!(Number(r.claim_amt_raw)>0)&&!(Number(r.claim_amt_weighted)>0);
+        if(zero) mrZeroCnt++;
+        return !zero;
+      });
       var gradeChips=mrThisMonth.map(function(r){
         var g=r.grade||'?';
         return '<span class="gradeMixChip g-'+g+'">'+(r.mr_name||'')+' '+g+'</span>';
       }).join('');
+      if(gradeChips&&mrZeroCnt) gradeChips+='<span class="gradeMixChip" style="color:var(--t3)">0처 '+mrZeroCnt+'명 제외</span>';
       var gradeMix=gradeChips?('<div class="gradeMixRow">'+gradeChips+'</div>'):'';
       // 회사 규칙상 사무소가 B등급 이상이면 소속 담당자 전원 100% 인정(개인이 C등급이어도) - 담당자
       // 칩 바로 밑에 사무소가 B등급까지 몇 처 남았는지 한 줄로 보여줌(사용자 확인)
@@ -7191,17 +7228,25 @@ function renderStKPI(){
     // 둬서 카드 안에 고르게 퍼지도록 함(예전엔 %만 크고 나머진 카드 위쪽에 작게 몰려 있어 불균형했음).
     // 청구전환율: %를 훨씬 크게, 바로 밑에 진행 막대 + "일만사처 중 청구처"를 붙여서 카드 가운데에 모음
     // (예전엔 %는 위, 설명은 맨 아래로 떨어져서 가운데가 휑했음 - 사용자 확인)
+    // (12/19) 낮은 가로형 카드로 바꾸면서 진행 막대는 숫자 밑이 아니라 오른쪽 설명 위로 옮김
     evalMinis.push(['evalRate','청구전환율'+estBadge,
-      '<span class="rate-big">'+ec.rate+'%</span><span class="rate-bar"><i style="width:'+Math.max(0,Math.min(100,ec.rate))+'%"></i></span>',
-      '<span class="rate-sub">일만사처 '+ec.evalCnt+'처 중 <b>청구처 '+ec.claimCnt+'처</b></span>', null]);
+      '<span class="rate-big">'+ec.rate+'%</span>',
+      '<span class="rate-bar"><i style="width:'+Math.max(0,Math.min(100,ec.rate))+'%"></i></span><span class="rate-sub">일만사처 '+ec.evalCnt+'처 중 <b>청구처 '+ec.claimCnt+'처</b></span>', null]);
   }
-  // 카드 순서(사용자 확인): 등급 현황 / 공식 인정 청구금액 / 실제 청구금액 / 청구이탈 / 청구전환율.
-  // "40명 전환후보" 카드는 빼고 그 자리를 청구이탈로(거래처 목록의 40명 전환후보 필터 버튼은 그대로 남김)
+  // 카드 순서(사용자 확인): 등급 현황 / 공식 인정 청구금액 / 환자수 대비 GAP / 청구이탈 / 청구전환율 / 40명 전환후보.
   var evalByKey={}; evalMinis.forEach(function(x){ evalByKey[x[0]]=x; });
   var claimChurnCard=['claimChurn','청구이탈','<span class="churn-big">'+k.claimChurn+'처</span>',
     '전월 청구 있음 '+k.prevClaimCnt+'처 중<br><span style="color:#B01A1A;font-weight:700;white-space:nowrap">→ 당월 청구 없음 '+k.claimChurn+'처</span>','claimchurn'];
-  var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, claimChurnCard, evalByKey.evalRate].filter(Boolean));
-  document.getElementById('st-mini').innerHTML=minis.map(function(x){
+  // (12/19) 40명 전환후보 카드 다시 추가 - 평가기준은 아니고 교육간호사가 보는 활성지표라 "활성지표" 표시를 붙이고,
+  // 숫자 카드 3장(청구이탈·청구전환율·40명 전환후보)은 낮은 가로형(side)으로 큰 카드 3장 옆/밑에 모음
+  var cand40Cnt=r.filter(function(c){ var p=c.patients||0; return p>=35&&p<=39; }).length;
+  var cand40Card=['c40','40명 전환후보 <span class="ind-badge">활성지표</span>','<span class="c40-big">'+cand40Cnt+'처</span>',
+    '일만사&웰체크 35~39명 거래처<br><span style="color:#3E8F5D;font-weight:700;white-space:nowrap">→ 40명까지 1~5명 남음</span>','cand40'];
+  var SIDE_KEYS={claimChurn:1,evalRate:1,c40:1};
+  var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, claimChurnCard, evalByKey.evalRate, cand40Card].filter(Boolean));
+  var miniEl=document.getElementById('st-mini');
+  miniEl.classList.remove('layA','layB'); miniEl.classList.add(ST_MINI_LAYOUT);
+  miniEl.innerHTML=minis.map(function(x){
     // "일만사 평가·청구"(GAP) 카드는 다른 미니카드처럼 목록 필터가 아니라 월별 드릴다운 팝업을 여는
     // 특수 케이스라, setStFilter가 아니라 별도 함수를 바로 붙임
     var isGapCard=x[0]==='evalScore';
@@ -7210,7 +7255,7 @@ function renderStKPI(){
     var clickable=!!x[4]||isGapCard||isWeightedCard||isGradeCard;
     var attr=isGapCard?' onclick="openOfficeClaimGapBreakdown()"':(isWeightedCard?' onclick="openOfficeClaimWeightedBreakdown()"':(isGradeCard?' onclick="openOfficeGradeModal()"':(clickable?(' onclick="setStFilter(\''+x[4]+'\')"'):' style="cursor:default"')));
     var arrow=clickable?' ▼':'';
-    return '<div class="miniCard '+x[0]+'"'+attr+'><div class="klbl">'+x[1]+arrow+'</div><b>'+x[2]+'</b><div class="khint">'+x[3]+'</div></div>';
+    return '<div class="miniCard '+x[0]+(SIDE_KEYS[x[0]]?' side':'')+'"'+attr+'><div class="klbl">'+x[1]+arrow+'</div><b>'+x[2]+'</b><div class="khint">'+x[3]+'</div></div>';
   }).join('');
 }
 // 사무소 카드(현재 지표) 아래에 담당자별 목표도 있으면 좋겠다는 요청 - 담당자 하나하나가 지금 몇
@@ -7251,6 +7296,23 @@ function renderStMrCards(){
     return !!(m.emp_no&&MR_CLAIMS.some(function(r){ return r.mr_sabun===m.emp_no&&String(r.month).slice(0,7)===mon; }));
   });
   if(!mgrs.length){ el.innerHTML='<div class="sub" style="padding:8px 0">등록된 담당자가 없어요.</div>'; return; }
+  // (12/19) 현재 0처 + 이번 달 인정 청구도 0원인 담당자(퇴사·부서이동(CDP)·소장님처럼 거래처를 안 맡는 경우)는
+  // 카드를 접어둠 - 담당자·지난 기록은 그대로 두고 화면에서만 숨기며, 아래 "보기"를 누르면 다시 보임
+  var allMgrCnt=mgrs.length;
+  var zeroMgrs=mgrs.filter(function(m){
+    if(mrActiveCount(m.code)>0) return false;
+    var mc=mrLatestClaim(m);
+    return !(mc&&Number(mc.claim_amt_weighted)>0);
+  });
+  var canHideZero=zeroMgrs.length>0&&zeroMgrs.length<allMgrCnt;
+  if(canHideZero&&!stShowZeroMgrs){
+    var zeroSet={}; zeroMgrs.forEach(function(m){ zeroSet[m.code]=1; });
+    mgrs=mgrs.filter(function(m){ return !zeroSet[m.code]; });
+  }
+  var zeroNote=canHideZero
+    ?('<div class="mgc-zero-note">'+(stShowZeroMgrs?'':'0처 담당자 '+zeroMgrs.length+'명 숨김 ('+zeroMgrs.map(function(m){ return m.name; }).join('·')+') · ')
+      +'<a href="#" onclick="stShowZeroMgrs=!stShowZeroMgrs;renderStMrCards();return false;">'+(stShowZeroMgrs?'0처 담당자 다시 숨기기':'보기')+'</a></div>')
+    :'';
   // 카드 크기가 이름·금액 길이에 따라 제각각이라 줄마다 개수가 달라 지저분하다는 피드백(12/13) -
   // 같은 크기 격자(grid)로: PC는 한 줄에 들어가는 만큼 같은 폭, 모바일은 한 줄 3칸 압축형
   // (모바일에선 "담당·등급·현재·당월목표·인정 청구" 같은 긴 말은 숨기고 숫자 위주로)
@@ -7278,8 +7340,9 @@ function renderStMrCards(){
         +'<div class="mgc-goal" style="color:'+(t!=null?'var(--t1)':'var(--t3)')+'">'+(t!=null?('<span class="mgc-pc">당월목표 '+t+'처 ('+pct+'% 달성)</span><span class="mgc-m">목표 '+t+' · '+pct+'%</span>'):'<span class="mgc-pc">목표 데이터 없음</span><span class="mgc-m">목표 없음</span>')+'</div>'
         +claimLine+'</div>';
     }).join('')
-    +'</div>';
+    +'</div>'+zeroNote;
 }
+var stShowZeroMgrs=false;
 // 담당자 카드 클릭 시 - 사무소 전체 목표와 이 담당자 개인 목표를 월별(하반기 목표 파일이 있는 달만,
 // 1~7월은 데이터 자체가 없어 스킵)로 나란히 비교. 맨 아래엔 이 담당자 거래처만 바로 보러 가는 버튼.
 function openMrTargetModal(mrCode){
