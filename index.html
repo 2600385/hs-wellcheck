@@ -462,7 +462,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .miniCard.evalRate{border-top:4px solid #E6C06A}
 .miniCard.c40{border-top:4px solid #b5d8c4;background:#F6FCF8}
 .c40-big{display:block;font-size:36px;line-height:1.15;font-weight:950;color:#3E8F5D;letter-spacing:-.5px}
-.ind-badge{font-size:9px;font-weight:700;color:#3E8F5D;background:#E4F5EE;border-radius:999px;padding:1px 5px;vertical-align:middle}
+.ind-badge{font-size:9px;font-weight:700;color:#3E8F5D;background:#E4F5EE;border-radius:999px;padding:1px 5px;vertical-align:middle;white-space:nowrap}
 /* 숫자 하나짜리 카드(청구이탈·청구전환율·40명 전환후보)는 옆 큰 카드 높이에 맞춰 늘어나면 숫자와 설명 사이가
    휑해서(12/19 사용자 지적) 낮은 가로형으로: 제목 한 줄, 그 밑에 큰 숫자(왼쪽) + 설명(오른쪽) */
 .miniCard.side{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:14px;align-items:center;min-height:0}
@@ -476,6 +476,37 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .miniGrid.layA>.mNext,.miniGrid.layA>.evalWeighted,.miniGrid.layA>.evalScore{grid-row:span 3}
 .miniGrid.layA>.side{grid-column:4}
 .miniGrid.layB{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 배치 C(12/19 "평가기준 대응이 너무 길다 - 세로 줄이고 청구이탈·청구전환율·40명 전환후보는 정사각으로, 옆 카드들은
+   가로로 길게" 요청): 윗줄 = 7~12월 등급 현황(달 6칸을 3칸×2줄로 납작하게) + 정사각 숫자 카드 3장,
+   아랫줄 = 금액 카드 2장을 가로로 넓고 낮게(공식 인정은 금액|담당자 칩 좌우로, 환자수 대비 GAP은 세 덩어리를 옆으로) */
+.gap-col,.ew-left,.ew-right{display:block}
+@media (min-width:769px){
+  .miniGrid.layC{grid-template-columns:minmax(0,1fr) minmax(0,1fr) repeat(3,clamp(150px,15%,200px))}
+  .miniGrid.layC>.mNext{grid-column:1/3;grid-row:1;position:relative;min-height:0}
+  .miniGrid.layC>.claimChurn{grid-column:3;grid-row:1}
+  .miniGrid.layC>.evalRate{grid-column:4;grid-row:1}
+  .miniGrid.layC>.c40{grid-column:5;grid-row:1}
+  .miniGrid.layC>.evalWeighted{grid-column:1/3;grid-row:2}
+  .miniGrid.layC>.evalScore{grid-column:3/6;grid-row:2}
+  .miniGrid.layC>.mNext .mg-legend{position:absolute;top:12px;right:14px;margin:0;gap:16px}
+  .miniGrid.layC>.mNext .mg-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+  .miniGrid.layC>.mNext .mg-row{grid-template-columns:auto 1fr;grid-template-areas:"m pill" "amt amt";row-gap:2px;padding:6px 10px;border:1px solid #F0EAF8;background:#FCFBFE;border-radius:10px}
+  .miniGrid.layC>.mNext .mg-row.mg-cur{background:#FBF4E8;border-color:#F0DDBD}
+  .miniGrid.layC>.mNext .mg-m{grid-area:m}
+  .miniGrid.layC>.mNext .mg-row>:nth-child(2){grid-area:pill;justify-self:end}
+  .miniGrid.layC>.mNext .mg-amt{grid-area:amt;text-align:left;font-size:15px}
+  .miniGrid.layC>.side{display:flex;flex-direction:column;align-items:stretch}
+  .miniGrid.layC>.side .khint{margin-top:auto;padding-top:6px}
+  .miniGrid.layC>.side .rate-bar{margin:2px 0 6px}
+  .miniGrid.layC>.evalWeighted>b{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:18px;align-items:start}
+  .miniGrid.layC>.evalWeighted .gradeMixRow{margin-top:4px;padding-top:0;border-top:0}
+  .miniGrid.layC>.evalWeighted .khint{padding-top:6px}
+  .miniGrid.layC>.evalScore>b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px;align-items:start}
+  .miniGrid.layC>.evalScore .eval-row{flex-direction:column;align-items:flex-start;margin-top:2px}
+  .miniGrid.layC>.evalScore .eval-row-sub{text-align:left}
+  .miniGrid.layC>.evalScore .gap-col-res .eval-row-gap{margin-top:2px;padding-top:0;border-top:0;padding-left:14px;border-left:1px dashed #eadfd4}
+}
+
 .gradeMixRow{margin-top:8px;padding-top:8px;border-top:1px dashed #eadfd4;display:flex;flex-wrap:wrap;gap:4px}
 .gradeMixChip{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px}
 .gradeMixChip.g-S{background:#E0F2FE;color:#0369A1}
@@ -4572,11 +4603,10 @@ function loadEmployees(){
 }
 function isMultiOfficeRole(role){ return MULTI_OFFICE_ROLES.indexOf(role)>=0; }
 // [12/15] 전국(타 사업부) 현황은 사번·이메일로 로그인한 사람이면 모두 열람(사용자 요청: 그동안 관리자급만 열려 있었음).
-// 사무소명 약식 입장(office-view)은 누가 들어왔는지 모르는 입장이라 그 사무소 전용으로 둠.
+// [12/19] 사무소명 약식 입장(office-view)도 막지 말고 풀어달라는 요청 - 로그인한 누구나 전국 현황 열람.
+// 내 사무소가 아닌 곳은 그대로 보기 전용(isReadOnlyOtherOffice, 저장은 db.from 감싼 곳에서 막힘)
 function canBrowseOtherOffices(){
-  if(!currentUser) return false;
-  if(isMultiOfficeRole(currentUser.role)) return true;
-  return !!(currentUser.emp_no&&currentUser.emp_no!=='office-view');
+  return !!currentUser;
 }
 // 다른 사무소를 보기만 하는 경우 - MR·소장 등이 내 사무소가 아닌 곳을 볼 때(db.from 감싼 곳에서 저장을 막음)
 function isReadOnlyOtherOffice(){
@@ -7023,8 +7053,8 @@ function claimChurnInfo(){
   Object.keys(prevAmt).forEach(function(id){ prevCnt++; if(!nowHas[id]){ churn[id]=prevAmt[id]; churnCnt++; } });
   return {churn:churn, churnCnt:churnCnt, prevCnt:prevCnt};
 }
-// 평가기준 대응 카드 배치(시안 비교용): 'layA' = 큰 카드 3장 + 오른쪽에 숫자 카드 3장 세로 / 'layB' = 숫자 카드 3장을 밑에 한 줄
-var ST_MINI_LAYOUT='layB';
+// 평가기준 대응 카드 배치(시안 비교용): 'layA' = 큰 카드 3장 + 오른쪽에 숫자 카드 3장 세로 / 'layB' = 숫자 카드 3장을 밑에 한 줄 / 'layC' = 등급 현황 가로 띠 + 금액 2장·정사각 3장 한 줄
+var ST_MINI_LAYOUT='layC';
 function renderStKPI(){
   var k=stKpiData();
   var stTitleEl=document.getElementById('strategy-title');
@@ -7167,12 +7197,13 @@ function renderStKPI(){
     var gap2Color=gap2>=0?'#1048A0':'#B01A1A';
     // 좁은 화면에서 "비일만\n사"처럼 단어 중간에서 끊기지 않게, "+" 앞뒤 덩어리 단위로만 줄바꿈
     var subLine=function(parts){ return '<span class="eval-row-sub">'+parts.map(function(t){ return '<span style="white-space:nowrap">'+t+'</span>'; }).join(' + ')+'</span>'; };
+    // (12/19) 넓고 낮은 카드(배치 C)에서는 세 덩어리(총 환자수 기준 / 총 평가실적 / GAP)를 옆으로 나란히 놓도록 gap-col로 묶음
     evalMinis.push(['evalScore','환자수 대비 GAP'+estBadge,
-      evalRow('총 환자수 기준', companyMoney(patientBase), {})
-      + subLine(nonP?['일만사 '+(ec.patientCnt||0).toLocaleString()+'명','비일만사 '+nonP.toLocaleString()+'명 × 1만원']:['일만사 '+(ec.patientCnt||0).toLocaleString()+'명 × 1만원'])
-      + evalRow('총 평가실적', companyMoney(totalEval), {})
-      + subLine(nonP?['일만사 청구 '+companyMoney(ec.actualClaim),'비일만사 '+companyMoney(nonAmt)]:['일만사 청구 '+companyMoney(ec.actualClaim)])
-      + evalRow('GAP', (gap2>=0?'+':'')+companyMoney(gap2), {color:gap2Color, big:true, borderTop:true}),
+      '<span class="gap-col">'+evalRow('총 환자수 기준', companyMoney(patientBase), {})
+      + subLine(nonP?['일만사 '+(ec.patientCnt||0).toLocaleString()+'명','비일만사 '+nonP.toLocaleString()+'명 × 1만원']:['일만사 '+(ec.patientCnt||0).toLocaleString()+'명 × 1만원'])+'</span>'
+      + '<span class="gap-col">'+evalRow('총 평가실적', companyMoney(totalEval), {})
+      + subLine(nonP?['일만사 청구 '+companyMoney(ec.actualClaim),'비일만사 '+companyMoney(nonAmt)]:['일만사 청구 '+companyMoney(ec.actualClaim)])+'</span>'
+      + '<span class="gap-col gap-col-res">'+evalRow('GAP', (gap2>=0?'+':'')+companyMoney(gap2), {color:gap2Color, big:true, borderTop:true})+'</span>',
       '', null]);
     if(ec.claimWeighted!=null){
       // 이번달 담당자 등급 구성(B등급↑ 몇 명 100% 인정 / C등급 몇 명 50% 인정)을 칩으로 보여줘서,
@@ -7221,7 +7252,8 @@ function renderStKPI(){
         newGapRow=evalRow('GAP(등급 미달분)', (g>0?'+':'')+companyMoney(g), {color:(g<0?'#B01A1A':'#1048A0'), borderTop:true});
       }
       evalMinis.push(['evalWeighted','공식 인정 청구금액'+estBadge+' <span style="font-size:9px;font-weight:700;color:#0369A1;background:#E0F2FE;border-radius:999px;padding:1px 5px;vertical-align:middle">등급반영</span>',
-        '<span style="font-size:24px;color:#C62828">'+companyMoney(bigAmt)+'</span><span style="font-size:12px;font-weight:700;color:var(--t3);margin-left:3px">천원</span>'+splitLine+newGapRow+gradeMix,
+        '<span class="ew-left"><span style="font-size:24px;color:#C62828">'+companyMoney(bigAmt)+'</span><span style="font-size:12px;font-weight:700;color:var(--t3);margin-left:3px">천원</span>'+splitLine+newGapRow+'</span>'
+        +(gradeMix?'<span class="ew-right">'+gradeMix+'</span>':''),
         officeLine, null]);
     }
     // %를 위 KPI 카드들처럼 포인트색(골드)으로 큼직하게, 아래 설명(일만사처/청구처)은 줄바꿈+여백을
@@ -7241,11 +7273,11 @@ function renderStKPI(){
   // 숫자 카드 3장(청구이탈·청구전환율·40명 전환후보)은 낮은 가로형(side)으로 큰 카드 3장 옆/밑에 모음
   var cand40Cnt=r.filter(function(c){ var p=c.patients||0; return p>=35&&p<=39; }).length;
   var cand40Card=['c40','40명 전환후보 <span class="ind-badge">활성지표</span>','<span class="c40-big">'+cand40Cnt+'처</span>',
-    '일만사&웰체크 35~39명 거래처<br><span style="color:#3E8F5D;font-weight:700;white-space:nowrap">→ 40명까지 1~5명 남음</span>','cand40'];
+    '<span style="white-space:nowrap">일만사&웰체크 35~39명</span><br><span style="color:#3E8F5D;font-weight:700;white-space:nowrap">→ 40명까지 1~5명 남음</span>','cand40'];
   var SIDE_KEYS={claimChurn:1,evalRate:1,c40:1};
   var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, claimChurnCard, evalByKey.evalRate, cand40Card].filter(Boolean));
   var miniEl=document.getElementById('st-mini');
-  miniEl.classList.remove('layA','layB'); miniEl.classList.add(ST_MINI_LAYOUT);
+  miniEl.classList.remove('layA','layB','layC'); miniEl.classList.add(ST_MINI_LAYOUT);
   miniEl.innerHTML=minis.map(function(x){
     // "일만사 평가·청구"(GAP) 카드는 다른 미니카드처럼 목록 필터가 아니라 월별 드릴다운 팝업을 여는
     // 특수 케이스라, setStFilter가 아니라 별도 함수를 바로 붙임
