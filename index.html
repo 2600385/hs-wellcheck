@@ -263,6 +263,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .ev-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-weight:600}
 /* 타사무소 동도 칩의 사무소 짧은 이름(경4·북1 등) - 거래처명과 구분되게 조금 더 진하게 */
 .ev-office{font-weight:800;color:var(--t1)}
+/* 다른 사무소 교육간호사가 우리 거래처로 온 동도(보기 전용) - 흰 바탕 + 파란 점선 테두리 */
+.ev.ev-support{background:#F5F8FD;border:1px dashed #9DB7DD;color:#2F4F7F;padding:1px 4px}
+.ev.ev-support .ev-office{color:#2F4F7F}
 .ev-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.6)}
 .ev-allday{font-size:11px;padding:4px 6px;font-weight:700;border-radius:5px}
 .ev-more{font-size:9px;padding:1px 5px;color:var(--t3);font-weight:700;cursor:pointer;flex-shrink:0}
@@ -1400,7 +1403,7 @@ td.drillable:hover .drill-ic{color:var(--dw)}
       <div id="dm-hist"></div>
     </div>
     <div class="modal-btns" style="margin-top:12px">
-      <button class="btn btn-del" onclick="openEditFromDetail()">수정</button>
+      <button class="btn btn-del" id="dm-edit-btn" onclick="openEditFromDetail()">수정</button>
       <button class="btn btn-save" id="dm-save-memo-btn" onclick="saveDetailMemo()">메모 저장</button>
     </div>
   </div>
@@ -4353,8 +4356,24 @@ function byExactTimeAsc(a,b){
 function loadSchedules(){
   // 예전엔 전 사무소 일정을 다 받아온 뒤 담당자(mr)로 짐작해서 걸러냈는데, mr이 비어있거나
   // 매칭 안 되는 일정은 모든 사무소에 그대로 노출되는 구멍이 있었음. 서버 단에서 사무소로 필터링
+  // (12/19) 다른 사무소 교육간호사가 우리 사무소 거래처로 온 동도 일정(그 간호사 캘린더에 저장, mr_office=우리 사무소)도
+  // 같이 받아서 FOREIGN_EVENTS에 따로 둠 - 우리 캘린더에는 "🤝경1 거래처명"으로 보이기만 하고, 우리 일정(EVENTS)과
+  // 섞지 않아서 방문 체크 자동 처리·건수 계산·수정·메모 저장에는 전혀 안 들어감(원본은 그 간호사 캘린더에서만 관리)
+  var officeForLoad=currentOffice;
+  var foreignP=db.from('schedules').select('*').eq('mr_office', officeForLoad).neq('office', officeForLoad).eq('status','approved').order('id')
+    .then(function(r){ return r; }, function(){ return {data:[]}; });
   return db.from('schedules').select('*').eq('office', currentOffice).neq('status','rejected').order('id').then(function(res){
+    return foreignP.then(function(fres){ return {res:res, fres:fres}; });
+  }).then(function(both){
+    var res=both.res, fres=both.fres;
     if(res.error){ console.error(res.error); alert('일정을 불러오지 못했습니다: '+res.error.message); return; }
+    FOREIGN_EVENTS={};
+    if(officeForLoad===currentOffice) ((fres&&!fres.error&&fres.data)||[]).forEach(function(r){
+      if(r.ev_type&&r.ev_type!=='visit') return;
+      var fe=rowToEv(r); fe.foreign=true; fe.nurseOffice=r.office;
+      var fk=fe.year+'-'+fe.month;
+      (FOREIGN_EVENTS[fk]=FOREIGN_EVENTS[fk]||[]).push(fe);
+    });
     EVENTS={}; REQUESTS=[];
     res.data.forEach(function(r){
       var ev=rowToEv(r);
@@ -5577,6 +5596,7 @@ function gc(p){return p>=100?'#10b981':p>=40?'#EAB308':p>=20?'#f97316':'#ef4444'
 function gw(p){return p>=40?'100%':p>=20?'55%':'28%';}
 function getKey(){return curYear+'-'+curMonth;}
 function getEvs(){return (EVENTS[getKey()]||[]).filter(evInOffice);}
+var FOREIGN_EVENTS={}; // 다른 사무소 간호사의 우리 사무소 동도 일정(보기 전용, loadSchedules 참고)
 function timeLabel(t){return t==='am'?'오전':t==='pm'?'오후':'종일';}
 
 // ===== 뷰 전환 =====
@@ -5709,7 +5729,7 @@ function renderCalendar(){
   renderCalHeadTitle();
   renderCalMrButtons();
   autoCheckPastEvents();
-  var evs=getEvs();
+  var evs=getEvs().concat(FOREIGN_EVENTS[getKey()]||[]); // 다른 사무소 간호사 동도(보기 전용)는 그리기에만 합침
   var firstDow=new Date(curYear,curMonth-1,1).getDay();
   var daysInMonth=new Date(curYear,curMonth,0).getDate();
   var isNow=(curYear===TODAY.y&&curMonth===TODAY.m);
@@ -5737,6 +5757,8 @@ function renderCalendar(){
       var isLeave=e.evType&&e.evType!=='visit';
       if(activeMR==='etc') return isLeave;
       if(activeMR==='cross') return !isLeave&&!!e.mrOffice;
+      // 다른 사무소 간호사가 우리 담당자 거래처로 온 동도는 그 담당자 탭에서도 보이게(mr에 담당자 이름이 들어있음)
+      if(e.foreign) return getMR(activeMR).name===e.mr;
       return e.mr===activeMR&&!e.mrOffice&&!isLeave;
     });
     var allEvs=dayEvs.filter(function(e){return e.time==='all';});
@@ -5880,11 +5902,12 @@ function officeShortName(office){
 function buildChip(ev, isAll){
   var m=getMR(ev.mr);
   var isLeave=ev.evType&&ev.evType!=='visit';
-  var isCross=!isLeave&&!!ev.mrOffice; // 타사무소 동도(지원 방문) - 연차 등과는 별개로, 실제 방문이라 ev_type은 여전히 'visit'
+  var isCross=!isLeave&&!!ev.mrOffice&&!ev.foreign; // 타사무소 동도(지원 방문) - 연차 등과는 별개로, 실제 방문이라 ev_type은 여전히 'visit'
+  var isSupport=!!ev.foreign; // 다른 사무소 간호사가 우리 거래처로 온 동도(보기 전용)
   var chip=document.createElement('div');
   // 동도 칩은 "종일"로 잡혀도(연차처럼) ev-allday의 큰 사이즈를 안 씀 - 우리 사무소 일반 방문 칩과
   // 똑같이 얇게 보여야 한다는 피드백이라, isCross면 종일 여부와 무관하게 항상 기본(얇은) 크기 유지
-  chip.className='ev'+(isAll&&!isCross?' ev-allday':'')+(isLeave?' ev-leave':'')+(isCross?' ev-cross':'');
+  chip.className='ev'+(isAll&&!isCross&&!isSupport?' ev-allday':'')+(isLeave?' ev-leave':'')+(isCross?' ev-cross':'')+(isSupport?' ev-support':'');
   if(isLeave){
     // 담당자 색을 그대로 쓰면(특히 담당자 미지정 일정은 경고색 노랑/빨강까지 섞여서) 너무 튀어서
     // 일정 종류별 고정 색으로 표시(위 EV_TYPE_STYLE)
@@ -5900,12 +5923,14 @@ function buildChip(ev, isAll){
     // 아주 미세하게(거의 안 보일 정도로) 낮춰서, 타사무소라는 느낌만 은은하게 나고 글씨는 항상 확실히 읽히게 함
     chip.style.backgroundImage='repeating-linear-gradient(135deg, #F2F0EC 0px, #F2F0EC 5px, #E9E5DB 5px, #E9E5DB 9px)';
     chip.style.color='var(--t2)';
+  } else if(isSupport){
+    // 색은 CSS(.ev-support)로 - 흰 바탕 + 파란 점선 테두리로 "다른 사무소 간호사 일정(보기만)"임을 구분
   } else {
     chip.style.background=m.bg; chip.style.color=m.t;
   }
 
   var cb=document.createElement('input');cb.type='checkbox';cb.checked=ev.checked;
-  if(isNurseViewingOtherOffice()||isReadOnlyOtherOffice()) cb.disabled=true; // 다른 사무소 캘린더는 방문 체크도 못 바꿈(보기 전용)
+  if(isSupport||isNurseViewingOtherOffice()||isReadOnlyOtherOffice()) cb.disabled=true; // 다른 사무소 캘린더는 방문 체크도 못 바꿈(보기 전용)
   cb.onclick=function(e){
     e.stopPropagation();ev.checked=cb.checked;
     // 사용자가 직접 체크박스를 조작하면 checked_manual을 true로 남겨서, 이후 autoCheckPastEvents가
@@ -5932,7 +5957,7 @@ function buildChip(ev, isAll){
   var chipLabel=ev.evType==='welda'?ev.label.replace(/^웰다\s*-\s*/,'웰다·'):ev.label;
   // [2026-10-30] 타사무소 동도는 빗금만으로는 "어느" 사무소인지 칸에서 바로 안 보인다는 피드백 - 거래처명
   // 앞에 사무소를 "경4", "북1"처럼 2글자로만 붙임(긴 "[타사무소 동도]" 문구는 거래처명이 잘려서 예전에 뺐음)
-  var crossStr=isCross?'<b class="ev-office">'+escapeHtml(officeShortName(ev.mrOffice))+'</b> ':'';
+  var crossStr=isCross?'<b class="ev-office">'+escapeHtml(officeShortName(ev.mrOffice))+'</b> ':(isSupport?'🤝<b class="ev-office">'+escapeHtml(officeShortName(ev.nurseOffice))+'</b> ':'');
   txt.innerHTML=(timeStr?'<span class="ev-time">'+timeStr+' </span>':'')+iconStr+crossStr+escapeHtml(chipLabel);
   var dot=document.createElement('span');dot.className='ev-dot';dot.style.background=gc(ev.patients);
   chip.appendChild(cb);chip.appendChild(txt);chip.appendChild(dot);
@@ -6137,8 +6162,9 @@ function nurseTagText(office, name){
 var _detailHistToken=0;
 function openDetail(id){
   var key=getKey();
-  var ev=(EVENTS[key]||[]).find(function(e){return e.id===id;});
+  var ev=(EVENTS[key]||[]).find(function(e){return e.id===id;})||(FOREIGN_EVENTS[key]||[]).find(function(e){return e.id===id;});
   if(!ev)return; detailId=id;
+  var isSupport=!!ev.foreign; // 다른 사무소 간호사 동도 - 보기만(수정·메모 저장 버튼 숨김, 원본은 그 간호사 캘린더)
   var isLeave=ev.evType&&ev.evType!=='visit';
   var m=getMR(ev.mr);
   document.getElementById('dm-name').textContent=ev.label;
@@ -6150,21 +6176,29 @@ function openDetail(id){
   if(!isLeave){
     // 타사무소 동도(지원 방문): 이 일정의 실제 담당 MR은 우리 사무소가 아닌 다른 사무소 소속일 수 있어서
     // 배지에 소속 사무소를 같이 표기(안 그러면 같은 이름이 우리 사무소 사람인 줄 오해할 수 있음)
-    badge.textContent=m.name+' MR'+(ev.mrOffice?(' · '+ev.mrOffice):'');
+    badge.textContent=m.name+' MR'+(ev.mrOffice&&!isSupport?(' · '+ev.mrOffice):'');
     badge.style.background=m.bg; badge.style.color=m.t;
   }
   document.getElementById('dm-time').textContent=timeLabel(ev.time)+(ev.exactTime?' · '+timeRangeLabel(ev):'');
   // 이 일정을 맡은 교육간호사(저장 때 자동으로 남은 이름) - 기록이 없는 예전 일정이면 칸을 숨김
   var nurseFld=document.getElementById('dm-nurse-fld');
-  if(nurseFld){ nurseFld.style.display=ev.nurseName?'':'none'; document.getElementById('dm-nurse').textContent=ev.nurseName?ev.nurseName+'CM':''; }
+  if(nurseFld){
+    var showNurse=!!ev.nurseName||isSupport;
+    nurseFld.style.display=showNurse?'':'none';
+    document.getElementById('dm-nurse').textContent=isSupport
+      ? '🤝 '+nurseTagText(ev.nurseOffice, ev.nurseName)+' 동도 방문 · 보기 전용'
+      : (ev.nurseName?ev.nurseName+'CM':'');
+  }
   // 연차/학소/내근/기타 같은 거래처 외 일정은 방문 체크·마지막 방문일·웰체크 활성도·방문 이력이 의미가 없어 숨김
   document.getElementById('dm-checked-fld').style.display=isLeave?'none':'';
   document.getElementById('dm-lastvisit-fld').style.display=isLeave?'none':'';
   document.getElementById('dm-gauge-block').style.display=isLeave?'none':'';
   document.getElementById('dm-hist-block').style.display=isLeave?'none':'';
   // 연차 등은 label("연차")이 여러 사람 공유라서 dm-memo가 label 기준으로 전체 갱신되면 안 되니 아예 숨김(메모는 수정 모달에서 편집)
-  document.getElementById('dm-memo-block').style.display=isLeave?'none':'';
-  document.getElementById('dm-save-memo-btn').style.display=isLeave?'none':'';
+  document.getElementById('dm-memo-block').style.display=(isLeave||isSupport)?'none':'';
+  document.getElementById('dm-save-memo-btn').style.display=(isLeave||isSupport)?'none':'';
+  var editBtn=document.getElementById('dm-edit-btn');
+  if(editBtn) editBtn.style.display=isSupport?'none':'';
   if(!isLeave){
     document.getElementById('dm-checked').textContent=ev.checked?'✅ 방문 완료':'⬜ 방문 예정';
     // 마지막 방문일 / 방문 이력: 같은 거래처의 체크된(방문 완료) 이벤트를 모아 실제 날짜로 정렬.
