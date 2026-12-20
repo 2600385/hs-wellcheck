@@ -7773,16 +7773,23 @@ function renderStTrend(){
     return (o.claim||0)-(o.cum_patient||0)*10000;
   });
   var cumPatientSeries=oc.map(function(o){return o.cum_patient;});
-  var claimSeries=oc.map(function(o){return o.claim;});
-  // (12/20) 누적 청구금액은 DB의 cum_claim을 그대로 쓰지 않고 월별 청구금액(claim)을 1월부터 직접 더해서 그림.
-  // 월마감(베이스라인) 파일로 채운 1~7월은 cum_claim에 1월부터의 누적이 들어있지만, 마감 파일이 안 올라온
-  // 8월부터는 나침반/RAW "진행중(추정)" 행이 cum_claim에 그 달 금액만 넣어서 7→8월에 선이 뚝 떨어져 보였음
-  // (1~7월은 이렇게 더한 값이 DB cum_claim과 정확히 같음 - DB 값 자체는 건드리지 않음). 해가 바뀌면 다시 0부터.
+  // (12/20, 사용자 확인) 월별 청구금액은 나침반 사무소 청구금액(nb_monthly.bill_amt)이 있으면 그 값을 먼저 씀.
+  // 1~7월은 office_claims에 월마감 청구현황 파일 값이 들어있어서 나침반·"7~12월 등급 현황" 카드 숫자와
+  // 조금씩 달랐음(예: 경인1 7월 45,701 vs 46,682천원). 나침반 값이 없는 달만 office_claims 값을 씀.
+  // DB의 월마감 파일 값은 그대로 두고 화면에서만 고름. (청구-평가 GAP 선은 평가실적과 짝인 회사 평가 시트 값 그대로)
+  function monthClaimAmt(o){
+    var nb=nbOfficeMonth(String(o.month).slice(0,7));
+    return (nb&&nb.bill_amt!=null)?(Number(nb.bill_amt)||0):(Number(o.claim)||0);
+  }
+  var claimSeries=oc.map(monthClaimAmt);
+  // (12/20) 누적 청구금액은 DB의 cum_claim을 그대로 쓰지 않고 위 월별 청구금액을 1월부터 직접 더해서 그림.
+  // 마감 파일이 안 올라온 8월부터는 나침반/RAW "진행중(추정)" 행이 cum_claim에 그 달 금액만 넣어서
+  // 7→8월에 선이 뚝 떨어져 보였음(DB 값 자체는 건드리지 않음). 해가 바뀌면 다시 0부터.
   var runCum=0, runYear=null;
   var cumClaimSeries=oc.map(function(o){
     var y=String(o.month).slice(0,4);
     if(y!==runYear){ runYear=y; runCum=0; }
-    runCum+=Number(o.claim)||0;
+    runCum+=monthClaimAmt(o);
     return runCum;
   });
   // 당월(진행중)이 아직 베이스라인 마감 파일로 반영 안 됐으면(보통 다음달 초에야 마감 파일이 올라옴) 그래프가
