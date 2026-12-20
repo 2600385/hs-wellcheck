@@ -580,6 +580,8 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .gm-wrap2{display:flex;align-items:center;gap:5px}
 .gm-bar{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;min-width:50px}
 .gm-fill{height:100%;border-radius:3px}
+/* 거래처 현황판 표의 환자수 그래프 - 막대가 짧아 차이가 잘 안 보여서 길게(평가청구GAP 칸이 줄어든 만큼) */
+.gm-wide .gm-bar{min-width:90px}
 .gm-num{font-size:10px;color:var(--t2);white-space:nowrap}
 .rp{display:inline-block;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;background:var(--bg2);color:var(--t2)}
 .cnt-yes{color:#145C38;font-weight:600;font-size:10px}
@@ -6421,7 +6423,7 @@ function renderList(){
       +'<td style="text-align:center;border-left:2px solid #C8D8C0;cursor:pointer" title="클릭하여 변경" onclick="toggleClinicField('+idx+',\'visited\')">'+visitMark+'</td>'
       +'<td style="text-align:center;cursor:pointer" title="클릭하여 변경" onclick="openIlmansaPopup('+idx+',event)"><span style="font-size:10px;padding:2px 6px;border-radius:999px;font-weight:600;background:'+(c.ilmansa==='참여'?'#E4F5EE;color:#145C38':'#F8F8F8;color:#aaa')+'">'+c.ilmansa+'</span></td>'
       +'<td style="text-align:center;cursor:pointer" title="클릭하여 변경" onclick="toggleClinicField('+idx+',\'welcheck\')"><span style="font-size:10px;padding:2px 6px;border-radius:999px;font-weight:600;background:'+(c.welcheck?'#E6F1FB;color:#1048A0':'#F8F8F8;color:#aaa')+'">'+(c.welcheck?'O':'X')+'</span></td>'
-      +'<td class="drillable" title="클릭하면 활성환자·청구 추이 그래프가 열립니다" onclick="openClinicChartModal('+idx+',event)"><div class="gm-wrap"><div class="gm-bar"><div class="gm-fill" style="width:'+gwid(c.patients)+';background:'+gcol(c.patients)+'"></div></div><span class="gm-num" style="color:'+gcol(c.patients)+';font-weight:600">'+c.patients+'명</span><span class="drill-ic">▾</span></div></td>'
+      +'<td class="drillable" title="클릭하면 활성환자·청구 추이 그래프가 열립니다" onclick="openClinicChartModal('+idx+',event)"><div class="gm-wrap gm-wide"><div class="gm-bar"><div class="gm-fill" style="width:'+gwid(c.patients)+';background:'+gcol(c.patients)+'"></div></div><span class="gm-num" style="color:'+gcol(c.patients)+';font-weight:600">'+c.patients+'명</span><span class="drill-ic">▾</span></div></td>'
       +(function(){
         var gap=clinicEvalGap(c);
         var gapTxt=gap===null?'-':((gap>=0?'+':'')+companyMoney(gap));
@@ -6430,7 +6432,7 @@ function renderList(){
         // 청구금액을 최우선으로 쓰고(clinics.raw_claim), 아직 그 값이 없으면(예: RAW 재업로드 전)
         // MAU가 매일 갱신하는 케어플랜/교육상담/환자관리/점검평가 건수 × 회사 청구단가로 역산 추정한다.
         var monthlyEst=(c.raw_claim!=null)?c.raw_claim:clinicMonthlyClaimEstimate(c);
-        return '<td style="text-align:right;font-size:10px;font-weight:700;color:'+gapColor+'">'+gapTxt+'</td><td class="drillable" style="text-align:right;font-size:10px;font-weight:600" title="클릭하면 상세 내역이 보입니다" onclick="event.stopPropagation();showClaimEstPopup('+idx+',event)">'+(monthlyEst?monthlyEst.toLocaleString():'-')+'<span class="drill-ic">▾</span></td>';
+        return '<td style="text-align:right;padding:8px 6px;font-size:10px;font-weight:700;color:'+gapColor+'">'+gapTxt+'</td><td class="drillable" style="text-align:right;font-size:10px;font-weight:600" title="클릭하면 상세 내역이 보입니다" onclick="event.stopPropagation();showClaimEstPopup('+idx+',event)">'+(monthlyEst?monthlyEst.toLocaleString():'-')+'<span class="drill-ic">▾</span></td>';
       })()
       +(function(){
         var st=ilmansaLicenseStatus(c);
@@ -6476,7 +6478,8 @@ function renderList(){
     +sth('ilmansa','일만사','width:48px;text-align:center')
     +sth('welcheck','웰체크','width:44px;text-align:center')
     +sth('patients','일만사&amp;웰체크 환자수','width:150px;text-align:center')
-    +sth('gap','평가청구GAP','width:72px;text-align:right')
+    // (12/20) 환자수 그래프를 더 길게 보이도록 평가청구GAP 칸은 제목을 2줄로 접고 좌우 여백을 줄여 폭을 양보
+    +sth('gap','평가청구<br>GAP','width:52px;padding:6px 6px;text-align:right;line-height:1.3')
     +sth('cum','당월청구(추정)','width:72px;text-align:right')
     +sth('edu','교육이수','width:68px;text-align:center')
     +sth('dues','의협회비','width:56px;text-align:center')
@@ -7300,7 +7303,7 @@ function renderStKPI(){
       '<span class="rate-big">'+ec.rate+'%</span>',
       '<span class="rate-bar"><i style="width:'+Math.max(0,Math.min(100,ec.rate))+'%"></i></span><span class="rate-sub"><span class="ph">일만사처</span> <span class="ph">'+ec.evalCnt+'처 중</span> <b>청구처 '+ec.claimCnt+'처</b></span>', null]);
   }
-  // 카드 순서(사용자 확인): 등급 현황 / 공식 인정 청구금액 / 환자수 대비 GAP / 청구이탈 / 청구전환율 / 40명 전환후보.
+  // 카드 순서(사용자 확인): 등급 현황 / 공식 인정 청구금액 / 환자수 대비 GAP / 청구전환율 / 청구이탈 / 40명 전환후보.
   var evalByKey={}; evalMinis.forEach(function(x){ evalByKey[x[0]]=x; });
   var claimChurnCard=['claimChurn','청구이탈','<span class="churn-big">'+k.claimChurn+'처</span>',
     '<span class="ph">전월 청구 있음</span> <span class="ph">'+k.prevClaimCnt+'처 중</span><br><span style="color:#B01A1A;font-weight:700"><span class="ph">→ 당월 청구</span> <span class="ph">없음 '+k.claimChurn+'처</span></span>','claimchurn'];
@@ -7310,7 +7313,8 @@ function renderStKPI(){
   var cand40Card=['c40','40명 전환후보 <span class="ind-badge">활성지표</span>','<span class="c40-big">'+cand40Cnt+'처</span>',
     '<span class="ph">일만사&웰체크</span> <span class="ph">35~39명</span><br><span style="color:#3E8F5D;font-weight:700"><span class="ph">→ 40명까지</span> <span class="ph">1~5명</span></span>','cand40'];
   var SIDE_KEYS={claimChurn:1,evalRate:1,c40:1};
-  var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, claimChurnCard, evalByKey.evalRate, cand40Card].filter(Boolean));
+  // (12/20, 사용자 확인) 순서: 청구전환율을 환자수 대비 GAP 바로 옆으로, 청구이탈·40명 전환후보는 그 뒤에 나란히
+  var minis=monthMinis.concat([evalByKey.evalWeighted, evalByKey.evalScore, evalByKey.evalRate, claimChurnCard, cand40Card].filter(Boolean));
   var miniEl=document.getElementById('st-mini');
   miniEl.innerHTML=minis.map(function(x){
     // "일만사 평가·청구"(GAP) 카드는 다른 미니카드처럼 목록 필터가 아니라 월별 드릴다운 팝업을 여는
