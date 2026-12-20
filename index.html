@@ -1443,7 +1443,18 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 // ===== Supabase 연결 =====
 var SUPA_URL='https://cmwmadacnlygdbrhxviy.supabase.co';
 var SUPA_KEY='sb_publishable_reUVI9bruxlgjYt1sCjGhw_D223oAK-';
-var db=supabase.createClient(SUPA_URL,SUPA_KEY);
+// (12/20) 새 버전 자동 적용(자동 새로고침)이 저장 도중에 일어나면 저장이 끊길 수 있어서, 지금 진행 중인
+// 저장 요청(GET 외) 수와 마지막 저장 시각을 세어 둠 - isSafeToAutoReload()가 이 값을 보고 기다림
+var _pendingWrites=0, _lastWriteAt=0;
+function trackedFetch(input, init){
+  var m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
+  var w=m!=='GET'&&m!=='HEAD'&&m!=='OPTIONS';
+  if(w){ _pendingWrites++; _lastWriteAt=Date.now(); }
+  var p=fetch(input, init);
+  if(w) p.then(function(){ _pendingWrites--; _lastWriteAt=Date.now(); }, function(){ _pendingWrites--; _lastWriteAt=Date.now(); });
+  return p;
+}
+var db=supabase.createClient(SUPA_URL,SUPA_KEY,{global:{fetch:trackedFetch}});
 // [12/15] 타 사업부 현황을 사번·이메일 로그인 전원에게 열면서(사용자 요청), MR·소장 등이 다른 사무소를 볼 때는
 // 저장·수정·삭제를 한 곳에서 막음 - 메모·의협회비·교육이수·일정 같은 기존 데이터가 다른 사무소 사람 손에
 // 바뀌거나 지워지지 않도록. 저장 함수가 여러 곳(30곳 넘음)이라 하나씩 막으면 빠지는 곳이 생겨서 DB 호출 자체에서 막음.
@@ -4699,12 +4710,23 @@ function findMRByLogin(v){
 }
 function enterAs(user, office){
   currentUser=user;
+  // (12/20) 새 버전 자동 적용으로 새로고침된 직후면, 같은 사람일 때만 보던 사무소·화면·스크롤을 그대로 이어서 엶
+  var rs=peekResumeState(), resume=null;
+  if(rs){
+    try{ sessionStorage.removeItem('wc_resume'); }catch(e){}
+    var same=rs.login&&(rs.login.kind==='office'?(user.emp_no==='office-view'&&user.office===rs.login.key):String(user.emp_no)===rs.login.key);
+    if(same) resume=rs;
+  }
+  if(resume&&resume.office&&NATIONAL_OFFICES.indexOf(resume.office)>=0) office=resume.office;
   // 신사업전략1팀/2팀처럼 담당 사무소가 없는 계정은 기본 사무소(경인1)로 열고 보기 전용으로 둘러봄
   if(NATIONAL_OFFICES.indexOf(office)<0) office='경인1';
   document.getElementById('login-ov').classList.add('login-hide');
-  switchView(homeViewForRole());
-  setCurrentOffice(office);
+  switchView(resume&&resume.view?resume.view:homeViewForRole());
+  var p=setCurrentOffice(office);
   applyRoleGating();
+  if(resume&&resume.scroll&&p&&p.then) p.then(function(){
+    setTimeout(function(){ var sc=document.querySelector('.view-panel.v-active .list-content,.view-panel.v-active .cal-content'); if(sc) sc.scrollTop=resume.scroll; }, 400);
+  });
 }
 function doLogin(){
   var input=document.getElementById('login-empno').value.trim();
@@ -4781,7 +4803,69 @@ function guestLogin(){
 // 사무소 전환을 풀었는데 배아람 간호사 화면은 계속 잠겨 있음) 사용자가 "왜 안 바뀌지?"를 겪음 - 앱으로 돌아올
 // 때마다(그리고 10분마다) 서버의 index.html 버전 표식(ETag)만 가볍게 확인해서, 바뀌었으면 상단에 안내를 띄우고
 // 누르면 새로고침. 입력 중인 내용이 날아갈 수 있어 자동 새로고침은 하지 않음.
-var _appVersionTag=null;
+// [12/20] 굳이 안 눌러도 되게 자동 적용으로 바꿈(사용자 요청) - 단, 입력 중·팝업/창이 열려 있음·저장 중·
+// 최근 20초 안에 클릭/입력이 있었으면 그동안은 기다렸다가, 안전해지는 순간 새로고침. 새로고침 전에 로그인·
+// 보던 화면·사무소·스크롤 위치를 이 탭(sessionStorage)에만 잠깐 남겨서 그대로 이어서 열고, 위쪽에
+// "새 버전이 적용됐어요" 알림을 잠깐 띄웠다가 사라지게 함. 이어서 열 수 없는 경우(임시 관리자 입장)엔 예전처럼 버튼 안내.
+var _appVersionTag=null, _lastUserInput=0, _autoReloadTimer=null;
+['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ _lastUserInput=Date.now(); }, {passive:true, capture:true}); });
+function activeViewName(){
+  var el=document.querySelector('.view-panel.v-active');
+  return el?el.id.replace(/^view-/,''):null;
+}
+function isSafeToAutoReload(){
+  if(_pendingWrites>0||Date.now()-_lastWriteAt<15000) return false; // 저장 중이거나 방금 저장함
+  if(typeof _notesPending!=='undefined'&&_notesPending) return false; // 메모 자동저장 대기 중
+  if(Date.now()-_lastUserInput<20000) return false; // 지금 뭔가 하는 중
+  var ae=document.activeElement;
+  if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.isContentEditable)) return false;
+  if(document.querySelector('.ov.ov-open,#simple-modal-ov,[id$="-popup"],.time-sheet-backdrop.open')) return false; // 창·팝업이 열려 있음
+  var memo=document.getElementById('st-memo-pop'); if(memo&&!memo.hidden) return false;
+  return true;
+}
+function canResumeAfterReload(){
+  if(!currentUser) return true; // 로그인 전이면 잃을 게 없음
+  return currentUser.emp_no!=='guest'; // 임시 관리자 입장은 다시 들어올 방법이 없어 자동 적용 안 함
+}
+function saveResumeState(){
+  var st={t:Date.now(), updated:true, view:activeViewName(), office:currentOffice||null, scroll:0};
+  var sc=document.querySelector('.view-panel.v-active .list-content,.view-panel.v-active .cal-content');
+  if(sc) st.scroll=sc.scrollTop;
+  if(currentUser){
+    if(currentUser.emp_no==='office-view') st.login={kind:'office', key:currentUser.office};
+    else if(currentUser.emp_no) st.login={kind:'key', key:String(currentUser.emp_no)};
+  }
+  try{ sessionStorage.setItem('wc_resume', JSON.stringify(st)); }catch(e){}
+}
+function peekResumeState(){
+  try{
+    var st=JSON.parse(sessionStorage.getItem('wc_resume')||'null');
+    if(!st||Date.now()-st.t>5*60*1000) return null; // 5분 넘게 지난 건 무시
+    return st;
+  }catch(e){ return null; }
+}
+function scheduleAutoReload(){
+  if(_autoReloadTimer) return;
+  var tick=function(){
+    if(isSafeToAutoReload()){ clearInterval(_autoReloadTimer); _autoReloadTimer=null; saveResumeState(); location.reload(); }
+  };
+  _autoReloadTimer=setInterval(tick, 3000);
+  tick();
+}
+function onNewAppVersion(){
+  if(canResumeAfterReload()) scheduleAutoReload(); else showAppUpdateBanner();
+}
+// 새로고침 뒤 위쪽에 잠깐 떴다가 사라지는 반투명 알림
+function showAppUpdatedToast(){
+  if(document.getElementById('app-updated-toast')) return;
+  var d=document.createElement('div');
+  d.id='app-updated-toast';
+  d.textContent='💡 새 버전이 적용됐어요';
+  d.style.cssText='position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:3000;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#B26A00;border:1px solid rgba(244,121,32,.35);font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.06);white-space:nowrap;opacity:0;transition:opacity .35s ease,transform .35s ease;pointer-events:none';
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){ d.style.opacity='1'; d.style.transform='translate(-50%,0)'; });
+  setTimeout(function(){ d.style.opacity='0'; d.style.transform='translate(-50%,-8px)'; setTimeout(function(){ d.remove(); }, 400); }, 2600);
+}
 function checkAppUpdate(){
   if(!/^https?:$/.test(location.protocol)) return;
   fetch(location.pathname, {method:'HEAD', cache:'no-store'}).then(function(r){
@@ -4790,7 +4874,7 @@ function checkAppUpdate(){
     var tag=String(r.headers.get('etag')||'').replace(/^W\//,'')||r.headers.get('last-modified');
     if(!r.ok||!tag) return;
     if(_appVersionTag===null){ _appVersionTag=tag; return; }
-    if(tag!==_appVersionTag) showAppUpdateBanner();
+    if(tag!==_appVersionTag) onNewAppVersion();
   }).catch(function(){});
 }
 function showAppUpdateBanner(){
@@ -4826,6 +4910,18 @@ setInterval(function(){ if(document.visibilityState==='visible') onAppResume(); 
 checkAppUpdate();
 function tryAutoLogin(){
   var saved=localStorage.getItem('wc_emp_no');
+  // (12/20) 자동로그인을 꺼둔 사람·사무소명으로 들어온 사람도, 새 버전 자동 적용으로 새로고침된 직후엔
+  // 이 탭에 잠깐 남겨둔 로그인으로 다시 들어감(sessionStorage라 탭을 닫으면 사라짐)
+  var rs=peekResumeState();
+  if(rs&&rs.updated){
+    setTimeout(showAppUpdatedToast, 700);
+    rs.updated=false; try{ sessionStorage.setItem('wc_resume', JSON.stringify(rs)); }catch(e){} // 알림은 한 번만
+  }
+  if(!saved&&rs&&rs.login){
+    // 초기화 마지막의 switchView('cal')보다 뒤에 들어가야 보던 화면이 유지돼서 한 박자 늦춤
+    if(rs.login.kind==='office'){ var ofc=rs.login.key; setTimeout(function(){ enterAs({id:0, emp_no:'office-view', name:ofc+' 조회', role:'MR', office:ofc}, ofc); }, 0); return; }
+    saved=rs.login.key;
+  }
   if(!saved) return;
   loadEmployees().then(function(){
     var emp=findEmployeeByLogin(saved);
