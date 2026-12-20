@@ -438,8 +438,9 @@ td.drillable:hover .drill-ic{color:var(--dw)}
 .miniCard.mNext{border-top:4px solid #C6B8EA}
 .edu-stat-grid>div{padding-left:4px !important;padding-right:4px !important}
 .edu-stat-grid>div>div:first-child{white-space:nowrap}
-.mrGoalGrid{display:grid;grid-template-columns:repeat(auto-fill,200px);justify-content:start;gap:10px}
-.mrGoalChip{border:1px solid #F0D9A8;background:#FFFBF3;border-radius:12px;padding:9px 12px;cursor:pointer;min-width:0}
+/* (12/20) 한 줄에 담당자 6명이 들어가게 카드 폭 200px → 176px, 좌우 여백 12px → 10px (사용자 확인) */
+.mrGoalGrid{display:grid;grid-template-columns:repeat(auto-fill,176px);justify-content:start;gap:10px}
+.mrGoalChip{border:1px solid #F0D9A8;background:#FFFBF3;border-radius:12px;padding:9px 10px;cursor:pointer;min-width:0}
 .mgc-hd{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;white-space:nowrap}
 .mgc-name{overflow:hidden;text-overflow:ellipsis}
 .mgc-chev{margin-left:auto;color:var(--t3);font-weight:700}
